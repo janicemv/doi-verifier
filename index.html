@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Check which articles in a list mention their funding and which are open access, using public data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a3d46'/%3E%3Cpath d='m8 17 5.5 5.5L24 10' fill='none' stroke='%238be0c1' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>Funding and Open Access Checker</title>
 <style>
 :root{--bg:#f6f8f8;--card:#fff;--ink:#14262b;--mut:#56686d;--line:#d5dfe0;--acc:#0b6470;--acctx:#fff;
@@ -11,7 +13,18 @@
 --ok:#85dba8;--okbg:#15382a;--no:#ff9f95;--nobg:#43211f;--unk:#f3c66b;--unkbg:#3d2f10}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:1240px;margin:0 auto;padding:28px 16px 64px}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 40px}
+.in{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{background:#0a3d46;color:#fff;padding:28px 0 18px}
+.top .in{display:grid;grid-template-columns:auto 1fr auto;gap:4px 18px;align-items:center}
+.top h1{margin:0;text-wrap:balance}.top p{margin:4px 0 0;color:#d3e6e8}.top a{color:#fff}
+.top nav{display:flex;gap:18px;align-items:center;white-space:nowrap}
+.top .gh{border:1px solid #7fa9af;border-radius:6px;padding:8px 14px;font-weight:600;text-decoration:none}.top .gh:hover{background:#fff;color:#0a3d46}
+.top :focus-visible{outline-color:#8be0c1}
+.top .by{grid-column:1/-1;margin-top:18px;padding-top:12px;border-top:1px solid #2b5f68;font-size:.9rem}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:.9rem;color:var(--mut)}
+footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+@media(max-width:760px){.top .in{grid-template-columns:auto 1fr;gap:4px 14px}.top h1{font-size:1.4rem}.top nav{grid-column:1/-1;margin-top:14px}}
 h1{font-size:1.75rem;line-height:1.2;margin:0 0 6px}h2{font-size:1.1rem;margin:0 0 12px}
 p{margin:0 0 12px}.mut{color:var(--mut);font-size:.9rem}
 #about p,#about ul{max-width:75ch}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
@@ -39,9 +52,14 @@ summary{cursor:pointer;font-weight:600}details>*+*{margin-top:12px}
 </style>
 </head>
 <body>
+<header class="top"><div class="in">
+<svg class="logo" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><path d="M12 5h17l9 9v13.5M22 43H12a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 5v9h9M17 20h14M17 27h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="36" r="9" fill="#8be0c1"/><path d="m29.8 36.2 3 3 5.4-6" fill="none" stroke="#0a3d46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="name"><h1>Funding and Open Access Checker</h1>
+<p>Check which articles in your list mention their funding and which are open access.</p></div>
+<nav aria-label="Links"><a href="#about">How it works</a><a class="gh" href="https://github.com/janicemv/doi-verifier" target="_blank" rel="noopener">View on GitHub</a></nav>
+<p class="by">Made by <a href="https://github.com/janicemv" target="_blank" rel="noopener">Janice</a> with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a>. Public data only. Your list stays in your browser.</p>
+</div></header>
 <main>
-<h1>Funding and Open Access Checker</h1>
-<p class="mut">Checks whether each article in your list mentions its funding and whether it is open access. Uses public data only, and your list stays in your browser. <a href="#about">How it works and data privacy</a></p>
 
 <section>
 <h2>1. Article list</h2>
@@ -100,6 +118,7 @@ summary{cursor:pointer;font-weight:600}details>*+*{margin-top:12px}
 <p><b>Please note.</b> Results depend on what publishers register and may be incomplete or out of date. Use them as a first screening, not as formal proof of compliance. This is an independent tool, not affiliated with any of these services or any funder.</p>
 </section>
 </main>
+<footer><div class="in"><span>Made by <a href="https://github.com/janicemv" target="_blank" rel="noopener">Janice</a> with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a>, 2026</span><span><a href="https://github.com/janicemv/doi-verifier" target="_blank" rel="noopener">Source code</a> &nbsp; <a href="https://github.com/janicemv/doi-verifier/issues" target="_blank" rel="noopener">Report a problem</a></span></div></footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
