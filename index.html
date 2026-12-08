@@ -22,7 +22,7 @@ textarea{resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
 .grid>div>select{margin-top:8px}
 button{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:9px 16px;background:var(--card);color:var(--ink);cursor:pointer}
-button.small{font-size:.85rem;padding:5px 10px}button.main{background:var(--acc);color:var(--acctx);border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--acc);color:var(--acctx);border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button.f[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 progress{width:100%;accent-color:var(--acc);margin:12px 0 4px}
@@ -66,13 +66,13 @@ summary{cursor:pointer;font-weight:600}details>*+*{margin-top:12px}
 </section>
 
 <section>
-<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">3. Run the check</h2><button id="forget" type="button" class="small">Erase email and key</button></div>
+<h2>3. Run the check</h2>
 <div class="grid">
 <div><label for="email">Your email (required by Unpaywall)</label><input id="email" type="email" autocomplete="email"><span class="mut">Used to check open access and speed up the search. Sent only to Unpaywall and Crossref.</span></div>
 <div><label for="key">OpenAlex API key (optional)</label><input id="key" autocomplete="off"><span class="mut">Free. Use one if you see OpenAlex errors.</span></div>
 </div>
 <p></p>
-<div class="row"><button class="main" id="go">Check articles</button><button id="stop" hidden>Stop</button><span id="msg" role="status"></span></div>
+<div class="row"><button class="main" id="go">Check articles</button><button id="stop" hidden>Stop</button><span id="msg" role="status"></span><button id="forget" type="button" style="margin-left:auto">Erase email and key</button></div>
 <progress id="bar" hidden></progress>
 </section>
 
