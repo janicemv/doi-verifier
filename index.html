@@ -22,7 +22,7 @@ textarea{resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
 .grid>div>select{margin-top:8px}
 button{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:9px 16px;background:var(--card);color:var(--ink);cursor:pointer}
-button.main{background:var(--acc);color:var(--acctx);border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+button.small{font-size:.85rem;padding:5px 10px}button.main{background:var(--acc);color:var(--acctx);border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button.f[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 progress{width:100%;accent-color:var(--acc);margin:12px 0 4px}
@@ -66,7 +66,7 @@ summary{cursor:pointer;font-weight:600}details>*+*{margin-top:12px}
 </section>
 
 <section>
-<h2>3. Run the check</h2>
+<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">3. Run the check</h2><button id="forget" type="button" class="small">Erase email and key</button></div>
 <div class="grid">
 <div><label for="email">Your email (required by Unpaywall)</label><input id="email" type="email" autocomplete="email"><span class="mut">Used to check open access and speed up the search. Sent only to Unpaywall and Crossref.</span></div>
 <div><label for="key">OpenAlex API key (optional)</label><input id="key" autocomplete="off"><span class="mut">Free. Use one if you see OpenAlex errors.</span></div>
@@ -89,7 +89,7 @@ summary{cursor:pointer;font-weight:600}details>*+*{margin-top:12px}
 <p><b>Public data only.</b> Results come from free, public scholarly databases: <a href="https://www.crossref.org">Crossref</a>, <a href="https://openalex.org">OpenAlex</a>, <a href="https://europepmc.org">Europe PMC</a>, <a href="https://datacite.org">DataCite</a>, <a href="https://graph.openaire.eu">OpenAIRE</a> and <a href="https://unpaywall.org">Unpaywall</a>. The app does not access paywalled content. It reads the full text only when Europe PMC provides it as open access.</p>
 <p><b>Your list is not uploaded.</b> This app has no server of its own, no analytics and no cookies. Your file is read in your browser, and your funding terms are never sent anywhere.</p>
 <p><b>What is sent.</b> Each article's DOI or PubMed ID goes to the databases above. If there is no identifier, the title or citation goes to Crossref, so do not include confidential or unpublished titles. Your email goes only to Unpaywall, which requires it, and Crossref. If you enter an OpenAlex key, it goes only to OpenAlex. As with any website, these services, GitHub (which hosts this page) and SheetJS (which provides the Excel component) can see your IP address.</p>
-<p><b>What is saved.</b> Your email and OpenAlex key are remembered in this browser only. <button id="forget" type="button">Forget them</button> <span id="forgot" role="status"></span></p>
+<p><b>What is saved.</b> Your email and OpenAlex key are remembered in this browser only. Use <b>Erase email and key</b> in step 3 to remove them.</p>
 <p><b>How to read the results.</b></p>
 <ul>
 <li><b>Found:</b> at least one of your terms appeared. Check the highlighted text, because short acronyms can match something unrelated.</li>
@@ -111,7 +111,7 @@ $("terms").innerHTML=CATS.map(([k,l,p])=>`<div><label for="t_${k}">${l}</label><
 const PREF=["email","key"];
 try{PREF.forEach(k=>$(k).value=localStorage.getItem("consta_"+k)||"")}catch{}
 
-$("forget").onclick=()=>{PREF.forEach(k=>{$(k).value="";try{localStorage.removeItem("consta_"+k)}catch{}});$("forgot").textContent="Done."};
+$("forget").onclick=()=>{PREF.forEach(k=>{$(k).value="";try{localStorage.removeItem("consta_"+k)}catch{}});$("msg").textContent="Email and key erased."};
 
 /* ---------- reading the list ---------- */
 let head=[],data=[],book=null,results=[],filter="all",running=false,stopFlag=false;
@@ -305,7 +305,7 @@ function cfgFor(row){const terms={};CATS.forEach(([k])=>{const i=+$("c_"+k).valu
 async function run(todo){
   running=true;stopFlag=false;oaireOff=0;
   try{PREF.forEach(k=>localStorage.setItem("consta_"+k,$(k).value.trim()))}catch{}
-  const locks=document.querySelectorAll("input,textarea,select,#go,#retry");locks.forEach(x=>x.disabled=true);
+  const locks=document.querySelectorAll("input,textarea,select,#go,#retry,#forget");locks.forEach(x=>x.disabled=true);
   $("stop").hidden=false;$("bar").hidden=false;$("bar").max=todo.length;$("bar").value=0;$("out").hidden=false;
   let n=0,next=0,last=0;$("msg").textContent=`0 of ${todo.length}`;
   const worker=async()=>{while(next<todo.length&&!stopFlag){const i=todo[next++];
