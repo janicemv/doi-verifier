@@ -46,8 +46,6 @@ All sources are public and free.
 - Open access means a free version exists. It does not by itself show compliance with a funder's policy.
 - Databases limit request rates, so long lists take a while.
 
-Use the results as a first screening, not as formal proof of compliance. This is an independent tool, not affiliated with any of these services or any funder.
+Use the results as a first screening, not as formal proof of compliance. 
 
-## Publishing your own copy
-
-Fork the repository, then in **Settings → Pages** choose **Deploy from a branch**, `main`, `/ (root)`.
+**This is an independent tool, not affiliated with any of these services or any funder.**
