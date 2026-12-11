@@ -8,7 +8,7 @@ Give it a list of articles and it tells you, for each one, whether its funding i
 
 1. **Add your list.** Upload an Excel or CSV file, or paste it from Excel with the header row. The app looks for a `PID` or `DOI` column, which can hold plain DOIs or full URLs. If a DOI is missing, it searches by title.
 2. **Enter what to look for:** award numbers, programme names or project names, one per line. If each article has its own, pick the matching column from your list.
-3. **Enter your email** (required by Unpaywall) and click **Check articles**.
+3. Click **Check articles**. No email is needed: the app uses a default contact address for Unpaywall and Crossref. You can enter your own, or an OpenAlex key, under **Advanced settings**.
 4. **Review the table** and download it as Excel or CSV. Your original columns are kept.
 
 ## Reading the results
@@ -41,7 +41,7 @@ All sources are public and free.
 
 - Your file is read in your browser and is not uploaded. Funding terms are never sent anywhere.
 - Article identifiers are sent to the databases above, and grant numbers found in the articles are sent to CORDIS or OpenAIRE. Without an identifier, the title or citation is sent to Crossref, so do not include confidential or unpublished titles.
-- Your email is sent only to Unpaywall and Crossref. The optional OpenAlex key is sent only to OpenAlex. Both are remembered only in your browser.
+- A contact email is sent to Unpaywall and Crossref: the app's default, or yours if you enter one. The optional OpenAlex key is sent only to OpenAlex. Anything you enter is remembered only in your browser.
 - There are no analytics or cookies.
 
 ## Limitations

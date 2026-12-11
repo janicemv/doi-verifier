@@ -85,14 +85,15 @@ summary{cursor:pointer;font-weight:600}details>*+*{margin-top:12px}
 </section>
 
 <section>
-<h2>3. Run the check</h2>
-<div class="grid">
-<div><label for="email">Your email (required by Unpaywall)</label><input id="email" type="email" autocomplete="email"><span class="mut">Used to check open access and speed up the search. Sent only to Unpaywall and Crossref.</span></div>
-<div><label for="key">OpenAlex API key (optional)</label><input id="key" autocomplete="off"><span class="mut">Free. Use one if you see OpenAlex errors.</span></div>
-</div>
-<p></p>
-<div class="row"><button class="main" id="go">Check articles</button><button id="stop" hidden>Stop</button><span id="msg" role="status"></span><button id="forget" type="button" style="margin-left:auto">Erase email and key</button></div>
+<div class="row"><button class="main" id="go">Check articles</button><button id="stop" hidden>Stop</button><span id="msg" role="status"></span></div>
 <progress id="bar" hidden></progress>
+<details style="margin-top:14px"><summary>Advanced settings (optional)</summary>
+<div class="grid">
+<div><label for="email">Your email</label><input id="email" type="email" autocomplete="email" placeholder="Leave empty to use the app's default"><span class="mut">Unpaywall and Crossref ask for a contact email. Add your own if you check long lists often.</span></div>
+<div><label for="key">OpenAlex API key</label><input id="key" autocomplete="off"><span class="mut">Free. Use one if you see OpenAlex errors.</span></div>
+</div>
+<p style="margin-top:12px"><button id="forget" type="button">Erase email and key</button></p>
+</details>
 </section>
 
 <section id="out" hidden>
@@ -107,8 +108,8 @@ summary{cursor:pointer;font-weight:600}details>*+*{margin-top:12px}
 <h2>How it works and data privacy</h2>
 <p><b>Public data only.</b> Results come from free, public scholarly databases: <a href="https://www.crossref.org">Crossref</a>, <a href="https://openalex.org">OpenAlex</a>, <a href="https://europepmc.org">Europe PMC</a>, <a href="https://datacite.org">DataCite</a>, <a href="https://graph.openaire.eu">OpenAIRE</a> and <a href="https://unpaywall.org">Unpaywall</a> and <a href="https://cordis.europa.eu">CORDIS</a>. The app does not access paywalled content. It reads the full text only when Europe PMC provides it as open access.</p>
 <p><b>Your list is not uploaded.</b> This app has no server of its own, no analytics and no cookies. Your file is read in your browser, and your funding terms are never sent anywhere.</p>
-<p><b>What is sent.</b> Each article's DOI or PubMed ID goes to the databases above, and grant numbers found in the articles go to CORDIS or OpenAIRE. If there is no identifier, the title or citation goes to Crossref, so do not include confidential or unpublished titles. Your email goes only to Unpaywall, which requires it, and Crossref. If you enter an OpenAlex key, it goes only to OpenAlex. As with any website, these services, GitHub (which hosts this page) and SheetJS (which provides the Excel component) can see your IP address.</p>
-<p><b>What is saved.</b> Your email and OpenAlex key are remembered in this browser only. Use <b>Erase email and key</b> in step 3 to remove them.</p>
+<p><b>What is sent.</b> Each article's DOI or PubMed ID goes to the databases above, and grant numbers found in the articles go to CORDIS or OpenAIRE. If there is no identifier, the title or citation goes to Crossref, so do not include confidential or unpublished titles. Unpaywall and Crossref receive a contact email: the app's default, or yours if you enter one in Advanced settings. If you enter an OpenAlex key, it goes only to OpenAlex. As with any website, these services, GitHub (which hosts this page) and SheetJS (which provides the Excel component) can see your IP address.</p>
+<p><b>What is saved.</b> An email or OpenAlex key you enter in Advanced settings is remembered in this browser only. Use <b>Erase email and key</b> there to remove them.</p>
 <p><b>How to read the results.</b></p>
 <ul>
 <li><b>Found:</b> at least one of your terms appeared. Check the highlighted text, because short acronyms can match something unrelated.</li>
@@ -228,7 +229,8 @@ function get(lane,url,gap,xml){
     const at=Math.max(Date.now(),L.next);L.next=at+x.gap;
     sleep(at-Date.now()).then(x.job).then(x.ok,x.no).finally(()=>{L.busy--;pump()})}};
   return new Promise((ok,no)=>{L.q.push({job,ok,no,gap});pump()})}
-const mail=()=>$("email").value.trim();
+const DEFAULT_EMAIL="doi-verifier@janicemv.github.io"; // contact address required by Unpaywall
+const mail=()=>$("email").value.trim()||DEFAULT_EMAIL;
 const cr=(path,search)=>get("Crossref","https://api.crossref.org/works"+path+(mail()?(path.includes("?")?"&":"?")+"mailto="+encodeURIComponent(mail()):""),search?(mail()?400:1100):(mail()?120:250));
 
 /* ---------- matching ---------- */
@@ -414,7 +416,7 @@ let jobs=[],outHead=[];
 $("go").onclick=()=>{
   if(!data.length){$("msg").textContent="Add your article list (step 1).";return}
   if(+$("cPid").value<0&&+$("cTit").value<0){$("msg").textContent="Choose the PID or title column (step 1).";return}
-  if(!mail()||!$("email").checkValidity()){$("msg").textContent="Enter a valid email (step 3).";$("email").focus();return}
+  if(!$("email").checkValidity()){$("msg").textContent="The email in Advanced settings is not valid.";$("email").closest("details").open=true;$("email").focus();return}
   jobs=data.map(row=>({row,cfg:cfgFor(row)}));
   if(!jobs.some(j=>Object.values(j.cfg.terms).some(t=>t.length))){$("msg").textContent="Enter at least one search term (step 2).";return}
   outHead=[...head];results=[];filter="all";run(jobs.map((_,i)=>i))};
