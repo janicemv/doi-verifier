@@ -9,7 +9,7 @@ Give it a list of articles and it tells you, for each one, whether its funding i
 1. **Add your list.** Upload an Excel or CSV file, or paste it from Excel with the header row. The app looks for a `PID` or `DOI` column, which can hold plain DOIs or full URLs. If a DOI is missing, it searches by title.
 2. **Enter what to look for:** award numbers, programme names or project names, one per line. If each article has its own, pick the matching column from your list.
 3. Click **Check articles**. No email is needed: the app uses a default contact address for Unpaywall and Crossref. You can enter your own, or an OpenAlex key, under **Advanced settings**.
-4. **Review the table** and download it as Excel or CSV. Your original columns are kept.
+4. **Review the results** in the table.
 
 ## Reading the results
 
@@ -17,7 +17,7 @@ Give it a list of articles and it tells you, for each one, whether its funding i
 |---|---|
 | **Found** | At least one term (award, programme or project) appeared. The table shows where. |
 | **Not found** | No term appeared in the public records. If the notes say "Metadata only", check the PDF. |
-| **Not verified** | The DOI could not be identified, or a database did not respond. You can retry. |
+| **Not verified** | The DOI could not be identified, or a database did not respond. Run the check again to retry. |
 
 **Trusted repository** (Horizon Europe Model Grant Agreement): **Yes** if the accepted manuscript or published version is in Zenodo, HAL, <intR>²Dok, DANS, arXiv, Europe PMC or the OAPEN Library. **Check manually** for institutional or other repositories, or a preprint-only deposit. Generic platforms such as ResearchGate do not count.
 

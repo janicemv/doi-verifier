@@ -1,460 +1,912 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Check which articles in a list mention their funding and which are open access, using public data.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a3d46'/%3E%3Cpath d='m8 17 5.5 5.5L24 10' fill='none' stroke='%238be0c1' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>Funding and Open Access Checker</title>
-<style>
-:root{--bg:#f6f8f8;--card:#fff;--ink:#14262b;--mut:#56686d;--line:#d5dfe0;--acc:#0b6470;--acctx:#fff;
---ok:#12693c;--okbg:#e0f3e7;--no:#a3271f;--nobg:#fbe6e3;--unk:#7a5200;--unkbg:#fdf0d2}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1a1d;--card:#17262a;--ink:#e6eff0;--mut:#9db0b4;--line:#2d4147;--acc:#63c5d0;--acctx:#062227;
---ok:#85dba8;--okbg:#15382a;--no:#ff9f95;--nobg:#43211f;--unk:#f3c66b;--unkbg:#3d2f10}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:1240px;margin:0 auto;padding:8px 16px 40px}
-.in{max-width:1240px;margin:0 auto;padding:0 16px}
-.top{background:#0a3d46;color:#fff;padding:28px 0 18px}
-.top .in{display:grid;grid-template-columns:auto 1fr auto;gap:4px 18px;align-items:center}
-.top h1{margin:0;text-wrap:balance}.top p{margin:4px 0 0;color:#d3e6e8}.top a{color:#fff}
-.top nav{display:flex;gap:18px;align-items:center;white-space:nowrap}
-.top .gh{border:1px solid #7fa9af;border-radius:6px;padding:8px 14px;font-weight:600;text-decoration:none}.top .gh:hover{background:#fff;color:#0a3d46}
-.top :focus-visible{outline-color:#8be0c1}
-.top .by{grid-column:1/-1;margin-top:18px;padding-top:12px;border-top:1px solid #2b5f68;font-size:.9rem}
-footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:.9rem;color:var(--mut)}
-footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
-@media(max-width:760px){.top .in{grid-template-columns:auto 1fr;gap:4px 14px}.top h1{font-size:1.4rem}.top nav{grid-column:1/-1;margin-top:14px}}
-h1{font-size:1.75rem;line-height:1.2;margin:0 0 6px}h2{font-size:1.1rem;margin:0 0 12px}
-p{margin:0 0 12px}.mut{color:var(--mut);font-size:.9rem}
-#about p,#about ul{max-width:75ch}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
-label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
-textarea,select,input{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
-textarea{resize:vertical}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
-.grid>div>select{margin-top:8px}
-button{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:9px 16px;background:var(--card);color:var(--ink);cursor:pointer}
-button.main{background:var(--acc);color:var(--acctx);border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button.f[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-progress{width:100%;accent-color:var(--acc);margin:12px 0 4px}
-.wrap{overflow-x:auto;margin-top:14px}
-table{border-collapse:collapse;width:100%;min-width:1240px;font-size:.9rem}
-th,td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-th{color:var(--mut);white-space:nowrap}
-td.art{width:20%}td.ev{width:24%}
-.tag{display:inline-block;padding:1px 8px;border-radius:4px;font-weight:600;white-space:nowrap}
-.sim{background:var(--okbg);color:var(--ok)}.nao{background:var(--nobg);color:var(--no)}.unk{background:var(--unkbg);color:var(--unk)}
-a{color:var(--acc)}.warn{color:var(--unk)}mark{background:var(--okbg);color:var(--ok);font-weight:600}
-summary{cursor:pointer;font-weight:600}details>*+*{margin-top:12px}
-[hidden]{display:none!important}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description"
+    content="Check which articles in a list mention their funding and which are open access, using public data.">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a3d46'/%3E%3Cpath d='m8 17 5.5 5.5L24 10' fill='none' stroke='%238be0c1' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>Funding and Open Access Checker</title>
+  <style>
+    :root {
+      --bg: #f6f8f8;
+      --card: #fff;
+      --ink: #14262b;
+      --mut: #56686d;
+      --line: #d5dfe0;
+      --acc: #0b6470;
+      --acctx: #fff;
+      --ok: #12693c;
+      --okbg: #e0f3e7;
+      --no: #a3271f;
+      --nobg: #fbe6e3;
+      --unk: #7a5200;
+      --unkbg: #fdf0d2
+    }
+
+    @media(prefers-color-scheme:dark) {
+      :root {
+        --bg: #0f1a1d;
+        --card: #17262a;
+        --ink: #e6eff0;
+        --mut: #9db0b4;
+        --line: #2d4147;
+        --acc: #63c5d0;
+        --acctx: #062227;
+        --ok: #85dba8;
+        --okbg: #15382a;
+        --no: #ff9f95;
+        --nobg: #43211f;
+        --unk: #f3c66b;
+        --unkbg: #3d2f10
+      }
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 8px 16px 40px
+    }
+
+    .in {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 16px
+    }
+
+    .top {
+      background: #0a3d46;
+      color: #fff;
+      padding: 28px 0 18px
+    }
+
+    .top .in {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 4px 18px;
+      align-items: center
+    }
+
+    .top h1 {
+      margin: 0;
+      text-wrap: balance
+    }
+
+    .top p {
+      margin: 4px 0 0;
+      color: #d3e6e8
+    }
+
+    .top a {
+      color: #fff
+    }
+
+    .top nav {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      white-space: nowrap
+    }
+
+    .top .gh {
+      border: 1px solid #7fa9af;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 600;
+      text-decoration: none
+    }
+
+    .top .gh:hover {
+      background: #fff;
+      color: #0a3d46
+    }
+
+    .top :focus-visible {
+      outline-color: #8be0c1
+    }
+
+    .top .by {
+      grid-column: 1/-1;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid #2b5f68;
+      font-size: .9rem
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 18px 0 28px;
+      font-size: .9rem;
+      color: var(--mut)
+    }
+
+    footer .in {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    @media(max-width:760px) {
+      .top .in {
+        grid-template-columns: auto 1fr;
+        gap: 4px 14px
+      }
+
+      .top h1 {
+        font-size: 1.4rem
+      }
+
+      .top nav {
+        grid-column: 1/-1;
+        margin-top: 14px
+      }
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      line-height: 1.2;
+      margin: 0 0 6px
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 0 0 12px
+    }
+
+    p {
+      margin: 0 0 12px
+    }
+
+    .mut {
+      color: var(--mut);
+      font-size: .9rem
+    }
+
+    #about p,
+    #about ul {
+      max-width: 75ch
+    }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      margin-top: 16px
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: .92rem;
+      margin-bottom: 4px
+    }
+
+    textarea,
+    select,
+    input {
+      width: 100%;
+      font: inherit;
+      color: inherit;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 10px
+    }
+
+    textarea {
+      resize: vertical
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--acc);
+      outline-offset: 2px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 14px
+    }
+
+    .grid>div>select {
+      margin-top: 8px
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 16px;
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer
+    }
+
+    button.main {
+      background: var(--acc);
+      color: var(--acctx);
+      border-color: var(--acc)
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: default
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center
+    }
+
+    button.f[aria-pressed=true] {
+      border-color: var(--acc);
+      box-shadow: inset 0 0 0 1px var(--acc)
+    }
+
+    progress {
+      width: 100%;
+      accent-color: var(--acc);
+      margin: 12px 0 4px
+    }
+
+    .wrap {
+      overflow-x: auto;
+      margin-top: 14px
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 1240px;
+      font-size: .9rem
+    }
+
+    th,
+    td {
+      text-align: left;
+      vertical-align: top;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere
+    }
+
+    th {
+      color: var(--mut);
+      white-space: nowrap
+    }
+
+    td.art {
+      width: 20%
+    }
+
+    td.ev {
+      width: 24%
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      white-space: nowrap
+    }
+
+    .sim {
+      background: var(--okbg);
+      color: var(--ok)
+    }
+
+    .nao {
+      background: var(--nobg);
+      color: var(--no)
+    }
+
+    .unk {
+      background: var(--unkbg);
+      color: var(--unk)
+    }
+
+    a {
+      color: var(--acc)
+    }
+
+    .warn {
+      color: var(--unk)
+    }
+
+    mark {
+      background: var(--okbg);
+      color: var(--ok);
+      font-weight: 600
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600
+    }
+
+    details>*+* {
+      margin-top: 12px
+    }
+
+    [hidden] {
+      display: none !important
+    }
+  </style>
 </head>
+
 <body>
-<header class="top"><div class="in">
-<svg class="logo" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><path d="M12 5h17l9 9v13.5M22 43H12a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 5v9h9M17 20h14M17 27h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="36" r="9" fill="#8be0c1"/><path d="m29.8 36.2 3 3 5.4-6" fill="none" stroke="#0a3d46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<div class="name"><h1>Funding and Open Access Checker</h1>
-<p>Check funding acknowledgements, open access, deposit in a trusted repository and other MSCA grants for a list of articles.</p></div>
-<nav aria-label="Links"><a href="#about">How it works</a><a class="gh" href="https://github.com/janicemv/doi-verifier" target="_blank" rel="noopener">View on GitHub</a></nav>
-<p class="by">Made by <a href="https://www.linkedin.com/in/janicevilela" target="_blank" rel="noopener">Janice Vilela</a> with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a>. Public data only. Your list stays in your browser.</p>
-</div></header>
-<main>
+  <header class="top">
+    <div class="in">
+      <svg class="logo" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true">
+        <path d="M12 5h17l9 9v13.5M22 43H12a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M29 5v9h9M17 20h14M17 27h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+          stroke-linejoin="round" />
+        <circle cx="34" cy="36" r="9" fill="#8be0c1" />
+        <path d="m29.8 36.2 3 3 5.4-6" fill="none" stroke="#0a3d46" stroke-width="2.6" stroke-linecap="round"
+          stroke-linejoin="round" />
+      </svg>
+      <div class="name">
+        <h1>Funding and Open Access Checker</h1>
+        <p>Check funding acknowledgements, open access, deposit in a trusted repository and other MSCA grants for a list
+          of articles.</p>
+      </div>
+      <nav aria-label="Links"><a href="#about">How it works</a><a class="gh"
+          href="https://github.com/janicemv/doi-verifier" target="_blank" rel="noopener">View on GitHub</a></nav>
+      <p class="by">Made by <a href="https://www.linkedin.com/in/janicevilela" target="_blank" rel="noopener">Janice
+          Vilela</a> with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a>. Public data only. Your
+        list stays in your browser.</p>
+    </div>
+  </header>
+  <main>
 
-<section>
-<h2>1. Article list</h2>
-<label for="file">Excel or CSV file</label>
-<input type="file" id="file" accept=".xlsx,.xls,.csv,.tsv,.txt">
-<p></p>
-<label for="paste">Or paste from Excel, including the header row</label>
-<textarea id="paste" rows="5" placeholder="PID&#9;Title&#9;…"></textarea>
-<div id="cols" hidden>
-<p id="info" role="status" class="mut" style="margin-top:12px"></p>
-<div class="grid">
-<div id="sheetBox" hidden><label for="sheet">Sheet</label><select id="sheet" style="margin:0"></select></div>
-<div><label for="hrow">Row with the column names</label><select id="hrow" style="margin:0"></select></div>
-<div><label for="cPid">PID / DOI column</label><select id="cPid" style="margin:0"></select></div>
-<div><label for="cTit">Title column (used when the DOI is missing)</label><select id="cTit" style="margin:0"></select></div>
-</div></div>
-</section>
+    <section>
+      <h2>1. Article list</h2>
+      <label for="file">Excel or CSV file</label>
+      <input type="file" id="file" accept=".xlsx,.xls,.csv,.tsv,.txt">
+      <p></p>
+      <label for="paste">Or paste from Excel, including the header row</label>
+      <textarea id="paste" rows="5" placeholder="PID&#9;Title&#9;…"></textarea>
+      <div id="cols" hidden>
+        <p id="info" role="status" class="mut" style="margin-top:12px"></p>
+        <div class="grid">
+          <div id="sheetBox" hidden><label for="sheet">Sheet</label><select id="sheet" style="margin:0"></select></div>
+          <div><label for="hrow">Row with the column names</label><select id="hrow" style="margin:0"></select></div>
+          <div><label for="cPid">PID / DOI column</label><select id="cPid" style="margin:0"></select></div>
+          <div><label for="cTit">Title column (used when the DOI is missing)</label><select id="cTit"
+              style="margin:0"></select></div>
+        </div>
+      </div>
+    </section>
 
-<section>
-<h2>2. What to look for</h2>
-<p class="mut">Any one match is enough. Enter one term per line, including name variants. If each article has its own, pick the column from your list. You can use both.</p>
-<div class="grid" id="terms"></div>
-</section>
+    <section>
+      <h2>2. What to look for</h2>
+      <p class="mut">Any one match is enough. Enter one term per line, including name variants. If each article has its
+        own, pick the column from your list. You can use both.</p>
+      <div class="grid" id="terms"></div>
+    </section>
 
-<section>
-<div class="row"><button class="main" id="go">Check articles</button><button id="stop" hidden>Stop</button><span id="msg" role="status"></span></div>
-<progress id="bar" hidden></progress>
-<details style="margin-top:14px"><summary>Advanced settings (optional)</summary>
-<div class="grid">
-<div><label for="email">Your email</label><input id="email" type="email" autocomplete="email" placeholder="Leave empty to use the app's default"><span class="mut">Unpaywall and Crossref ask for a contact email. Add your own if you check long lists often.</span></div>
-<div><label for="key">OpenAlex API key</label><input id="key" autocomplete="off"><span class="mut">Free. Use one if you see OpenAlex errors.</span></div>
-</div>
-<p style="margin-top:12px"><button id="forget" type="button">Erase email and key</button></p>
-</details>
-</section>
+    <section>
+      <div class="row"><button class="main" id="go">Check articles</button><button id="stop" hidden>Stop</button><span
+          id="msg" role="status"></span></div>
+      <progress id="bar" hidden></progress>
+      <details style="margin-top:14px">
+        <summary>Advanced settings (optional)</summary>
+        <div class="grid">
+          <div><label for="email">Your email</label><input id="email" type="email" autocomplete="email"
+              placeholder="Leave empty to use the app's default"><span class="mut">Unpaywall and Crossref ask for a
+              contact email. Add your own if you check long lists often.</span></div>
+          <div><label for="key">OpenAlex API key</label><input id="key" autocomplete="off"><span class="mut">Free. Use
+              one if you see OpenAlex errors.</span></div>
+        </div>
+        <p style="margin-top:12px"><button id="forget" type="button">Erase email and key</button></p>
+      </details>
+    </section>
 
-<section id="out" hidden>
-<h2>4. Results</h2>
-<div class="row" id="filters"></div>
-<p></p>
-<div class="row"><button id="xlsx">Download Excel</button><button id="csv">Download CSV</button><button id="retry" hidden>Retry unverified</button></div>
-<p class="mut" style="margin:12px 0 0">“Not found” means it did not appear in the databases searched. If the full text was not read, check the PDF.</p>
-<div class="wrap" tabindex="0" aria-label="Results table"><table><thead><tr><th>Funding</th><th>Article</th><th>Award</th><th>Programme</th><th>Project</th><th>Open access</th><th>Trusted repository</th><th>Other MSCA grants</th><th>Where found</th></tr></thead><tbody id="tb"></tbody></table></div>
-</section>
-<section id="about">
-<h2>How it works and data privacy</h2>
-<p><b>Public data only.</b> Results come from free, public scholarly databases: <a href="https://www.crossref.org">Crossref</a>, <a href="https://openalex.org">OpenAlex</a>, <a href="https://europepmc.org">Europe PMC</a>, <a href="https://datacite.org">DataCite</a>, <a href="https://graph.openaire.eu">OpenAIRE</a> and <a href="https://unpaywall.org">Unpaywall</a> and <a href="https://cordis.europa.eu">CORDIS</a>. The app does not access paywalled content. It reads the full text only when Europe PMC provides it as open access.</p>
-<p><b>Your list is not uploaded.</b> This app has no server of its own, no analytics and no cookies. Your file is read in your browser, and your funding terms are never sent anywhere.</p>
-<p><b>What is sent.</b> Each article's DOI or PubMed ID goes to the databases above, and grant numbers found in the articles go to CORDIS or OpenAIRE. If there is no identifier, the title or citation goes to Crossref, so do not include confidential or unpublished titles. Unpaywall and Crossref receive a contact email: the app's default, or yours if you enter one in Advanced settings. If you enter an OpenAlex key, it goes only to OpenAlex. As with any website, these services, GitHub (which hosts this page) and SheetJS (which provides the Excel component) can see your IP address.</p>
-<p><b>What is saved.</b> An email or OpenAlex key you enter in Advanced settings is remembered in this browser only. Use <b>Erase email and key</b> there to remove them.</p>
-<p><b>How to read the results.</b></p>
-<ul>
-<li><b>Found:</b> at least one of your terms appeared. Check the highlighted text, because short acronyms can match something unrelated.</li>
-<li><b>Not found:</b> none of your terms appeared in the public records. The article may still acknowledge the funding in its text.</li>
-<li><b>Not verified:</b> the DOI could not be identified, or a database did not respond.</li>
-<li><b>Trusted repository:</b> checks whether the accepted manuscript or published version is deposited in Zenodo, HAL, &lt;intR&gt;²Dok, DANS, arXiv, Europe PMC or the OAPEN Library, the repositories recognised for the Horizon Europe Model Grant Agreement. Institutional and other repositories are marked <b>Check manually</b>, as is a preprint-only deposit. Generic platforms such as ResearchGate do not count. Deposits that are not yet public may be missed.</li>
-<li><b>Other MSCA grants:</b> lists Horizon Europe grant numbers (101xxxxxx) found in the article's records or open full text, other than the ones you entered, that CORDIS identifies as Marie Skłodowska-Curie Actions. Use it to spot possible double funding, and check each one.</li>
-<li><b>Open access:</b> comes from Unpaywall, or from the other databases when Unpaywall has no answer. It means a free version exists and does not by itself show compliance with a funder's policy.</li>
-</ul>
-<p><b>Please note.</b> Results depend on what publishers register and may be incomplete or out of date. Use them as a first screening, not as formal proof of compliance. This is an independent tool, not affiliated with any of these services or any funder.</p>
-</section>
-</main>
-<footer><div class="in"><span>Made by <a href="https://www.linkedin.com/in/janicevilela" target="_blank" rel="noopener">Janice Vilela</a> with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a>, 2026</span><span><a href="https://github.com/janicemv/doi-verifier" target="_blank" rel="noopener">Source code</a> &nbsp; <a href="https://github.com/janicemv/doi-verifier/issues" target="_blank" rel="noopener">Report a problem</a></span></div></footer>
-<script>
-"use strict";
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const CATS=[["award","Award number","101007799"],["prog","Programme name","Innovative Health Initiative\nIHI"],["proj","Project name","Acronym or full name"]];
-$("terms").innerHTML=CATS.map(([k,l,p])=>`<div><label for="t_${k}">${l}</label><textarea id="t_${k}" rows="4" placeholder="e.g. ${esc(p)}"></textarea><select id="c_${k}" aria-label="Column: ${l}"><option value="-1">No column from the list</option></select></div>`).join("");
-const PREF=["email","key"];
-try{PREF.forEach(k=>$(k).value=localStorage.getItem("consta_"+k)||"")}catch{}
+    <section id="out" hidden>
+      <h2>4. Results</h2>
+      <div class="row" id="filters"></div>
+      <p></p>
+      <p class="mut" style="margin:12px 0 0">“Not found” means it did not appear in the databases searched. If the full
+        text was not read, check the PDF.</p>
+      <div class="wrap" tabindex="0" aria-label="Results table">
+        <table>
+          <thead>
+            <tr>
+              <th>Funding</th>
+              <th>Article</th>
+              <th>Award</th>
+              <th>Programme</th>
+              <th>Project</th>
+              <th>Open access</th>
+              <th>Trusted repository</th>
+              <th>Other MSCA grants</th>
+              <th>Where found</th>
+            </tr>
+          </thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="about">
+      <h2>How it works and data privacy</h2>
+      <p><b>Public data only.</b> Results come from free, public scholarly databases: <a
+          href="https://www.crossref.org">Crossref</a>, <a href="https://openalex.org">OpenAlex</a>, <a
+          href="https://europepmc.org">Europe PMC</a>, <a href="https://datacite.org">DataCite</a>, <a
+          href="https://graph.openaire.eu">OpenAIRE</a> and <a href="https://unpaywall.org">Unpaywall</a> and <a
+          href="https://cordis.europa.eu">CORDIS</a>. The app does not access paywalled content. It reads the full text
+        only when Europe PMC provides it as open access.</p>
+      <p><b>Your list is not uploaded.</b> This app has no server of its own, no analytics and no cookies. Your file is
+        read in your browser, and your funding terms are never sent anywhere.</p>
+      <p><b>What is sent.</b> Each article's DOI or PubMed ID goes to the databases above, and grant numbers found in
+        the articles go to CORDIS or OpenAIRE. If there is no identifier, the title or citation goes to Crossref, so do
+        not include confidential or unpublished titles. Unpaywall and Crossref receive a contact email: the app's
+        default, or yours if you enter one in Advanced settings. If you enter an OpenAlex key, it goes only to OpenAlex.
+        As with any website, these services, GitHub (which hosts this page) and SheetJS (which provides the Excel
+        component) can see your IP address.</p>
+      <p><b>What is saved.</b> An email or OpenAlex key you enter in Advanced settings is remembered in this browser
+        only. Use <b>Erase email and key</b> there to remove them.</p>
+      <p><b>How to read the results.</b></p>
+      <ul>
+        <li><b>Found:</b> at least one of your terms appeared. Check the highlighted text, because short acronyms can
+          match something unrelated.</li>
+        <li><b>Not found:</b> none of your terms appeared in the public records. The article may still acknowledge the
+          funding in its text.</li>
+        <li><b>Not verified:</b> the DOI could not be identified, or a database did not respond.</li>
+        <li><b>Trusted repository:</b> checks whether the accepted manuscript or published version is deposited in
+          Zenodo, HAL, &lt;intR&gt;²Dok, DANS, arXiv, Europe PMC or the OAPEN Library, the repositories recognised for
+          the Horizon Europe Model Grant Agreement. Institutional and other repositories are marked <b>Check
+            manually</b>, as is a preprint-only deposit. Generic platforms such as ResearchGate do not count. Deposits
+          that are not yet public may be missed.</li>
+        <li><b>Other MSCA grants:</b> lists Horizon Europe grant numbers (101xxxxxx) found in the article's records or
+          open full text, other than the ones you entered, that CORDIS identifies as Marie Skłodowska-Curie Actions. Use
+          it to spot possible double funding, and check each one.</li>
+        <li><b>Open access:</b> comes from Unpaywall, or from the other databases when Unpaywall has no answer. It means
+          a free version exists and does not by itself show compliance with a funder's policy.</li>
+      </ul>
+      <p><b>Please note.</b> Results depend on what publishers register and may be incomplete or out of date. Use them
+        as a first screening, not as formal proof of compliance. This is an independent tool, not affiliated with any of
+        these services or any funder.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="in"><span>Made by <a href="https://www.linkedin.com/in/janicevilela" target="_blank"
+          rel="noopener">Janice Vilela</a> with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a>,
+        2026</span><span><a href="https://github.com/janicemv/doi-verifier" target="_blank" rel="noopener">Source
+          code</a> &nbsp; <a href="https://github.com/janicemv/doi-verifier/issues" target="_blank"
+          rel="noopener">Report a problem</a></span></div>
+  </footer>
+  <script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+    const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "";
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const CATS = [["award", "Award number", "101007799"], ["prog", "Programme name", "Innovative Health Initiative\nIHI"], ["proj", "Project name", "Acronym or full name"]];
+    $("terms").innerHTML = CATS.map(([k, l, p]) => `<div><label for="t_${k}">${l}</label><textarea id="t_${k}" rows="4" placeholder="e.g. ${esc(p)}"></textarea><select id="c_${k}" aria-label="Column: ${l}"><option value="-1">No column from the list</option></select></div>`).join("");
+    const PREF = ["email", "key"];
+    try { PREF.forEach(k => $(k).value = localStorage.getItem("consta_" + k) || "") } catch { }
 
-$("forget").onclick=()=>{PREF.forEach(k=>{$(k).value="";try{localStorage.removeItem("consta_"+k)}catch{}});$("msg").textContent="Email and key erased."};
+    $("forget").onclick = () => { PREF.forEach(k => { $(k).value = ""; try { localStorage.removeItem("consta_" + k) } catch { } }); $("msg").textContent = "Email and key erased." };
 
-/* ---------- reading the list ---------- */
-let head=[],data=[],book=null,results=[],filter="all",running=false,stopFlag=false;
-function parseDelim(t){
-  t=t.replace(/^﻿/,"");
-  const l=t.split(/\r?\n/)[0],n=c=>l.split(c).length-1;
-  const d=n("\t")?"\t":n(";")>n(",")?";":n(",")&&/pid|doi|t[ií]t/i.test(l)?",":"\t";
-  const rows=[];let r=[],c="",q=false;
-  for(let i=0;i<t.length;i++){const ch=t[i];
-    if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
-    else if(ch=='"'&&c==="")q=true;
-    else if(ch===d){r.push(c);c=""}
-    else if(ch==="\n"){r.push(c);rows.push(r);r=[];c=""}
-    else if(ch!=="\r")c+=ch}
-  r.push(c);rows.push(r);return rows}
-const HEADRE=/^(pid|.*\bdoi\b.*|.*\bpid\b.*|.*t[ií]t(le|ulo).*|artigos?|articles?|publications?)$/i;
-const getDoi=s=>{let t=String(s||"");try{t=decodeURIComponent(t)}catch{}
-  const nat=t.match(/nature\.com\/articles\/([a-z0-9-]+)/i);if(nat)t="10.1038/"+nat[1];
-  const m=t.match(/10\.\d{4,9}\/[^\s"<>]+/);if(!m)return"";
-  let d=m[0].replace(/[?#&].*$/,"").replace(/^(10\.\d+\/.+?)\/(full|fulltext|full\/html|abstract|abs|pdf|epdf|pdfdirect|html|meta)$/i,"$1").replace(/\.pdf$/i,"").replace(/[.,;:\]}\/]+$/,"");
-  while(d.endsWith(")")&&d.split(")").length>d.split("(").length)d=d.slice(0,-1).replace(/[.,;]+$/,"");
-  return d.toLowerCase()};
-/* The header may sit below a report title or notes: score the rows above the first DOI */
-const KEYW=/\b(pids?|dois?|titles?|t[ií]tulos?|authors?|autor(es)?|journal|revista|publisher|year|ano|date|data|type|tipo|project|projeto|acronym|grant|award|agreement|programme?|programa|funder|funding|issn|volume|access|peer|link|url|status|id|no|number)\b/i;
-function findHeader(rows,w){
-  const fd=rows.findIndex(r=>r.some(getDoi)),top=rows.slice(0,fd<0?30:Math.min(fd,30));
-  if(w===1)return top.findIndex(r=>r[0].length<60&&HEADRE.test(r[0]));
-  let best=-1,score=0;
-  top.forEach((r,i)=>{const c=[...new Set(r.filter(Boolean))];if(c.length<2)return;
-    const short=c.filter(x=>x.length<80);
-    let v=short.filter(x=>KEYW.test(x)).length*2+(short.some(x=>/^(pid|doi)\b|\b(pid|doi)\b.{0,30}$/i.test(x))?8:0)+(short.some(x=>/\bt[ií]t(le|ulo)\b/i.test(x)&&x.length<40)?3:0);
-    if(v>score){best=i;score=v}});
-  if(best>=0)return best;
-  if(fd>0&&rows[fd-1].filter(Boolean).length>1)return fd-1;
-  return fd<0?rows.findIndex(r=>r.filter(Boolean).length>1):-1}
-let allRows=[];
-function setRows(rows,forced){
-  rows=rows.map(r=>Array.from(r,x=>String(x??"").replace(/\s+/g," ").trim())).filter(r=>r.some(Boolean));allRows=rows;
-  if(!rows.length){head=[];data=[];$("cols").hidden=true;return}
-  const w=Math.max(...rows.map(r=>r.length));
-  rows=rows.map(r=>Array.from({length:w},(_,i)=>r[i]||""));
-  const h=forced??findHeader(rows,w);
-  const cut=x=>x.length>70?x.slice(0,70)+"…":x;
-  $("hrow").innerHTML='<option value="-1">No header row</option>'+rows.slice(0,Math.max(15,h+1)).map((r,i)=>`<option value="${i}">${esc(cut(r.filter(Boolean).join(" | ")))}</option>`).join("");$("hrow").value=h;
-  head=Array.from({length:w},(_,i)=>(h>=0&&rows[h][i])||(w===1?"Article":"Column "+(i+1)));
-  data=rows.slice(h+1).map(r=>Array.from({length:w},(_,i)=>r[i]||""));
-  const find=(re,not)=>head.findIndex(x=>re.test(x)&&!(not&&not.test(x)));
-  let pid=find(/^pid$/i);if(pid<0)pid=find(/\bdoi\b/i);if(pid<0)pid=find(/\bpid\b/i);
-  if(pid<0){pid=head.findIndex((_,i)=>data.some(r=>getDoi(r[i])))}
-  let tit=find(/t[ií]t(le|ulo)|artigo|article/i,/project|projeto|journal|revista|book|type|tipo/i);
-  if(w===1){pid=tit=0}
-  const award=find(/grant|award|agreement|project.?(number|id|code|n[o°º])\b|\bGA\b/i,/acronym|name|title/i);
-  const proj=find(/acronym|acr[oô]nimo|project.?(name|title)|^proje(ct|to)$/i);
-  const prog=find(/program/i);
-  const fill=(id,v,none)=>{$(id).innerHTML=`<option value="-1">${none}</option>`+head.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join("");$(id).value=v};
-  fill("cPid",pid,"None");fill("cTit",tit,"None");
-  fill("c_award",award,"No column from the list");fill("c_prog",prog,"No column from the list");fill("c_proj",proj,"No column from the list");
-  $("cols").hidden=false;
-  const nd=pid<0?0:data.filter(r=>getDoi(r[pid])).length;
-  $("info").textContent=`${data.length} ${data.length===1?"article":"articles"}, ${nd} with a DOI. Check that the row and columns below are right.`}
-let xp;
-function loadX(){return xp||=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
-  s.onload=()=>ok(window.XLSX);s.onerror=()=>{xp=null;no(new Error("Could not load the Excel component. Use CSV or paste the list instead."))};document.head.append(s)})}
-const useSheet=()=>{ // cells such as "link" hiding a DOI hyperlink
-  for(const c of Object.values(book.Sheets[$("sheet").value])){const l=c?.l?.Target;if(l&&getDoi(l)&&!getDoi(c.w||c.v)&&String(c.w||c.v||"").length<30)c.w=l}
-  setRows(XLSX.utils.sheet_to_json(book.Sheets[$("sheet").value],{header:1,raw:false,defval:""}))};
-$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("msg").textContent="";$("sheetBox").hidden=true;
-  try{if(/\.xlsx?$/i.test(f.name)){const X=await loadX();book=X.read(await f.arrayBuffer());
-      $("sheet").innerHTML=book.SheetNames.map(n=>`<option>${esc(n)}</option>`).join("");$("sheetBox").hidden=book.SheetNames.length<2;useSheet()}
-    else setRows(parseDelim(await f.text()));$("paste").value=""}
-  catch(x){$("msg").textContent=x.message}};
-$("sheet").onchange=useSheet;
-$("hrow").onchange=e=>setRows(allRows,+e.target.value);
-$("paste").oninput=e=>{$("file").value="";$("sheetBox").hidden=true;setRows(parseDelim(e.target.value))};
+    /* ---------- reading the list ---------- */
+    let head = [], data = [], book = null, results = [], filter = "all", running = false, stopFlag = false;
+    function parseDelim(t) {
+      t = t.replace(/^﻿/, "");
+      const l = t.split(/\r?\n/)[0], n = c => l.split(c).length - 1;
+      const d = n("\t") ? "\t" : n(";") > n(",") ? ";" : n(",") && /pid|doi|t[ií]t/i.test(l) ? "," : "\t";
+      const rows = []; let r = [], c = "", q = false;
+      for (let i = 0; i < t.length; i++) {
+        const ch = t[i];
+        if (q) { if (ch == '"') { if (t[i + 1] == '"') { c += '"'; i++ } else q = false } else c += ch }
+        else if (ch == '"' && c === "") q = true;
+        else if (ch === d) { r.push(c); c = "" }
+        else if (ch === "\n") { r.push(c); rows.push(r); r = []; c = "" }
+        else if (ch !== "\r") c += ch
+      }
+      r.push(c); rows.push(r); return rows
+    }
+    const HEADRE = /^(pid|.*\bdoi\b.*|.*\bpid\b.*|.*t[ií]t(le|ulo).*|artigos?|articles?|publications?)$/i;
+    const getDoi = s => {
+      let t = String(s || ""); try { t = decodeURIComponent(t) } catch { }
+      const nat = t.match(/nature\.com\/articles\/([a-z0-9-]+)/i); if (nat) t = "10.1038/" + nat[1];
+      const m = t.match(/10\.\d{4,9}\/[^\s"<>]+/); if (!m) return "";
+      let d = m[0].replace(/[?#&].*$/, "").replace(/^(10\.\d+\/.+?)\/(full|fulltext|full\/html|abstract|abs|pdf|epdf|pdfdirect|html|meta)$/i, "$1").replace(/\.pdf$/i, "").replace(/[.,;:\]}\/]+$/, "");
+      while (d.endsWith(")") && d.split(")").length > d.split("(").length) d = d.slice(0, -1).replace(/[.,;]+$/, "");
+      return d.toLowerCase()
+    };
+    /* The header may sit below a report title or notes: score the rows above the first DOI */
+    const KEYW = /\b(pids?|dois?|titles?|t[ií]tulos?|authors?|autor(es)?|journal|revista|publisher|year|ano|date|data|type|tipo|project|projeto|acronym|grant|award|agreement|programme?|programa|funder|funding|issn|volume|access|peer|link|url|status|id|no|number)\b/i;
+    function findHeader(rows, w) {
+      const fd = rows.findIndex(r => r.some(getDoi)), top = rows.slice(0, fd < 0 ? 30 : Math.min(fd, 30));
+      if (w === 1) return top.findIndex(r => r[0].length < 60 && HEADRE.test(r[0]));
+      let best = -1, score = 0;
+      top.forEach((r, i) => {
+        const c = [...new Set(r.filter(Boolean))]; if (c.length < 2) return;
+        const short = c.filter(x => x.length < 80);
+        let v = short.filter(x => KEYW.test(x)).length * 2 + (short.some(x => /^(pid|doi)\b|\b(pid|doi)\b.{0,30}$/i.test(x)) ? 8 : 0) + (short.some(x => /\bt[ií]t(le|ulo)\b/i.test(x) && x.length < 40) ? 3 : 0);
+        if (v > score) { best = i; score = v }
+      });
+      if (best >= 0) return best;
+      if (fd > 0 && rows[fd - 1].filter(Boolean).length > 1) return fd - 1;
+      return fd < 0 ? rows.findIndex(r => r.filter(Boolean).length > 1) : -1
+    }
+    let allRows = [];
+    function setRows(rows, forced) {
+      rows = rows.map(r => Array.from(r, x => String(x ?? "").replace(/\s+/g, " ").trim())).filter(r => r.some(Boolean)); allRows = rows;
+      if (!rows.length) { head = []; data = []; $("cols").hidden = true; return }
+      const w = Math.max(...rows.map(r => r.length));
+      rows = rows.map(r => Array.from({ length: w }, (_, i) => r[i] || ""));
+      const h = forced ?? findHeader(rows, w);
+      const cut = x => x.length > 70 ? x.slice(0, 70) + "…" : x;
+      $("hrow").innerHTML = '<option value="-1">No header row</option>' + rows.slice(0, Math.max(15, h + 1)).map((r, i) => `<option value="${i}">${esc(cut(r.filter(Boolean).join(" | ")))}</option>`).join(""); $("hrow").value = h;
+      head = Array.from({ length: w }, (_, i) => (h >= 0 && rows[h][i]) || (w === 1 ? "Article" : "Column " + (i + 1)));
+      data = rows.slice(h + 1).map(r => Array.from({ length: w }, (_, i) => r[i] || ""));
+      const find = (re, not) => head.findIndex(x => re.test(x) && !(not && not.test(x)));
+      let pid = find(/^pid$/i); if (pid < 0) pid = find(/\bdoi\b/i); if (pid < 0) pid = find(/\bpid\b/i);
+      if (pid < 0) { pid = head.findIndex((_, i) => data.some(r => getDoi(r[i]))) }
+      let tit = find(/t[ií]t(le|ulo)|artigo|article/i, /project|projeto|journal|revista|book|type|tipo/i);
+      if (w === 1) { pid = tit = 0 }
+      const award = find(/grant|award|agreement|project.?(number|id|code|n[o°º])\b|\bGA\b/i, /acronym|name|title/i);
+      const proj = find(/acronym|acr[oô]nimo|project.?(name|title)|^proje(ct|to)$/i);
+      const prog = find(/program/i);
+      const fill = (id, v, none) => { $(id).innerHTML = `<option value="-1">${none}</option>` + head.map((x, i) => `<option value="${i}">${esc(x)}</option>`).join(""); $(id).value = v };
+      fill("cPid", pid, "None"); fill("cTit", tit, "None");
+      fill("c_award", award, "No column from the list"); fill("c_prog", prog, "No column from the list"); fill("c_proj", proj, "No column from the list");
+      $("cols").hidden = false;
+      const nd = pid < 0 ? 0 : data.filter(r => getDoi(r[pid])).length;
+      $("info").textContent = `${data.length} ${data.length === 1 ? "article" : "articles"}, ${nd} with a DOI. Check that the row and columns below are right.`
+    }
+    let xp;
+    function loadX() {
+      return xp ||= new Promise((ok, no) => {
+        const s = document.createElement("script"); s.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+        s.onload = () => ok(window.XLSX); s.onerror = () => { xp = null; no(new Error("Could not load the Excel component. Use CSV or paste the list instead.")) }; document.head.append(s)
+      })
+    }
+    const useSheet = () => { // cells such as "link" hiding a DOI hyperlink
+      for (const c of Object.values(book.Sheets[$("sheet").value])) { const l = c?.l?.Target; if (l && getDoi(l) && !getDoi(c.w || c.v) && String(c.w || c.v || "").length < 30) c.w = l }
+      setRows(XLSX.utils.sheet_to_json(book.Sheets[$("sheet").value], { header: 1, raw: false, defval: "" }))
+    };
+    $("file").onchange = async e => {
+      const f = e.target.files[0]; if (!f) return; $("msg").textContent = ""; $("sheetBox").hidden = true;
+      try {
+        if (/\.xlsx?$/i.test(f.name)) {
+          const X = await loadX(); book = X.read(await f.arrayBuffer());
+          $("sheet").innerHTML = book.SheetNames.map(n => `<option>${esc(n)}</option>`).join(""); $("sheetBox").hidden = book.SheetNames.length < 2; useSheet()
+        }
+        else setRows(parseDelim(await f.text())); $("paste").value = ""
+      }
+      catch (x) { $("msg").textContent = x.message }
+    };
+    $("sheet").onchange = useSheet;
+    $("hrow").onchange = e => setRows(allRows, +e.target.value);
+    $("paste").oninput = e => { $("file").value = ""; $("sheetBox").hidden = true; setRows(parseDelim(e.target.value)) };
 
-/* ---------- network: one queue per database, with pauses and retries ---------- */
-const MAXC={CORDIS:3,Crossref:3,OpenAlex:5,Unpaywall:5,"Europe PMC":4,DataCite:3,OpenAIRE:2},lanes={}; // simultaneous requests
-function get(lane,url,gap,xml){
-  const L=lanes[lane]||={busy:0,next:0,q:[]},extra=lane==="OpenAIRE";
-  const job=async()=>{
-    for(let t=0;;t++){
-      let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),extra?8000:20000);
-      try{r=await fetch(url,{signal:ac.signal});
-        if(r.status===404)return null;
-        if(r.ok)return xml?await r.text():await r.json();
-        if(r.status!==429&&r.status<500)throw Object.assign(new Error("HTTP "+r.status),{final:1});
-        throw new Error("HTTP "+r.status)}
-      catch(e){if(e.final||extra||t>=2)throw e}
-      finally{clearTimeout(to)}
-      await sleep(Math.min(+(r?.headers.get("retry-after"))||2**(t+1),20)*1000)}};
-  const pump=()=>{while(L.busy<MAXC[lane]&&L.q.length){const x=L.q.shift();L.busy++;
-    const at=Math.max(Date.now(),L.next);L.next=at+x.gap;
-    sleep(at-Date.now()).then(x.job).then(x.ok,x.no).finally(()=>{L.busy--;pump()})}};
-  return new Promise((ok,no)=>{L.q.push({job,ok,no,gap});pump()})}
-const DEFAULT_EMAIL="doi-verifier@janicemv.github.io"; // contact address required by Unpaywall
-const mail=()=>$("email").value.trim()||DEFAULT_EMAIL;
-const cr=(path,search)=>get("Crossref","https://api.crossref.org/works"+path+(mail()?(path.includes("?")?"&":"?")+"mailto="+encodeURIComponent(mail()):""),search?(mail()?400:1100):(mail()?120:250));
+    /* ---------- network: one queue per database, with pauses and retries ---------- */
+    const MAXC = { CORDIS: 3, Crossref: 3, OpenAlex: 5, Unpaywall: 5, "Europe PMC": 4, DataCite: 3, OpenAIRE: 2 }, lanes = {}; // simultaneous requests
+    function get(lane, url, gap, xml) {
+      const L = lanes[lane] ||= { busy: 0, next: 0, q: [] }, extra = lane === "OpenAIRE";
+      const job = async () => {
+        for (let t = 0; ; t++) {
+          let r; const ac = new AbortController(), to = setTimeout(() => ac.abort(), extra ? 8000 : 20000);
+          try {
+            r = await fetch(url, { signal: ac.signal });
+            if (r.status === 404) return null;
+            if (r.ok) return xml ? await r.text() : await r.json();
+            if (r.status !== 429 && r.status < 500) throw Object.assign(new Error("HTTP " + r.status), { final: 1 });
+            throw new Error("HTTP " + r.status)
+          }
+          catch (e) { if (e.final || extra || t >= 2) throw e }
+          finally { clearTimeout(to) }
+          await sleep(Math.min(+(r?.headers.get("retry-after")) || 2 ** (t + 1), 20) * 1000)
+        }
+      };
+      const pump = () => {
+        while (L.busy < MAXC[lane] && L.q.length) {
+          const x = L.q.shift(); L.busy++;
+          const at = Math.max(Date.now(), L.next); L.next = at + x.gap;
+          sleep(at - Date.now()).then(x.job).then(x.ok, x.no).finally(() => { L.busy--; pump() })
+        }
+      };
+      return new Promise((ok, no) => { L.q.push({ job, ok, no, gap }); pump() })
+    }
+    const DEFAULT_EMAIL = "doi-verifier@janicemv.github.io"; // contact address required by Unpaywall
+    const mail = () => $("email").value.trim() || DEFAULT_EMAIL;
+    const cr = (path, search) => get("Crossref", "https://api.crossref.org/works" + path + (mail() ? (path.includes("?") ? "&" : "?") + "mailto=" + encodeURIComponent(mail()) : ""), search ? (mail() ? 400 : 1100) : (mail() ? 120 : 250));
 
-/* ---------- matching ---------- */
-const plain=s=>String(s??"").replace(/<[^>]+>/g," ").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim();
-const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-function makeRe(term,cat,prose){
-  let t=plain(term),core,flags="i";
-  if(cat==="award"){core=(t.match(/[A-Za-z0-9]/g)||[]).join("[\\s\\-\\/.,]*")}
-  else{core=t.split(/[\s\-–—]+/).filter(Boolean).map(reEsc).join("[\\s\\-–—]*");
-    if(prose&&!/\s/.test(t))flags=""} /* acronym in running text: case-sensitive */
-  return core?new RegExp("(?<![A-Za-z0-9])"+core+"(?![A-Za-z0-9])",flags):null}
-function search(terms,cat,segs){
-  for(const s of segs)for(const t of terms){const m=makeRe(t,cat,s.prose)?.exec(s.text);
-    if(m){const a=Math.max(0,m.index-70),b=m.index+m[0].length;
-      return{src:s.src,term:t,pre:(a?"…":"")+s.text.slice(a,m.index),hit:m[0],post:s.text.slice(b,b+70)+(s.text.length>b+70?"…":"")}}}
-  return null}
-const words=s=>new Set(plain(s).toLowerCase().match(/[a-z0-9]{2,}/g)||[]);
-/* Dice for plain titles; coverage when a full citation was given */
-function simil(given,found){const a=words(given),b=words(found);if(!a.size||!b.size)return 0;let n=0;b.forEach(x=>a.has(x)&&n++);
-  const dice=2*n/(a.size+b.size);return a.size>b.size*1.5&&b.size>=6?Math.max(dice,n/b.size*.95):dice}
-const strings=(o,out=[])=>{if(typeof o==="string"){if(!/^https?:|^[\w]+::/.test(o))out.push(o)}else if(typeof o==="number")out.push(String(o));else if(o&&typeof o==="object")Object.values(o).forEach(v=>strings(v,out));return out};
+    /* ---------- matching ---------- */
+    const plain = s => String(s ?? "").replace(/<[^>]+>/g, " ").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+    const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    function makeRe(term, cat, prose) {
+      let t = plain(term), core, flags = "i";
+      if (cat === "award") { core = (t.match(/[A-Za-z0-9]/g) || []).join("[\\s\\-\\/.,]*") }
+      else {
+        core = t.split(/[\s\-–—]+/).filter(Boolean).map(reEsc).join("[\\s\\-–—]*");
+        if (prose && !/\s/.test(t)) flags = ""
+      } /* acronym in running text: case-sensitive */
+      return core ? new RegExp("(?<![A-Za-z0-9])" + core + "(?![A-Za-z0-9])", flags) : null
+    }
+    function search(terms, cat, segs) {
+      for (const s of segs) for (const t of terms) {
+        const m = makeRe(t, cat, s.prose)?.exec(s.text);
+        if (m) {
+          const a = Math.max(0, m.index - 70), b = m.index + m[0].length;
+          return { src: s.src, term: t, pre: (a ? "…" : "") + s.text.slice(a, m.index), hit: m[0], post: s.text.slice(b, b + 70) + (s.text.length > b + 70 ? "…" : "") }
+        }
+      }
+      return null
+    }
+    const words = s => new Set(plain(s).toLowerCase().match(/[a-z0-9]{2,}/g) || []);
+    /* Dice for plain titles; coverage when a full citation was given */
+    function simil(given, found) {
+      const a = words(given), b = words(found); if (!a.size || !b.size) return 0; let n = 0; b.forEach(x => a.has(x) && n++);
+      const dice = 2 * n / (a.size + b.size); return a.size > b.size * 1.5 && b.size >= 6 ? Math.max(dice, n / b.size * .95) : dice
+    }
+    const strings = (o, out = []) => { if (typeof o === "string") { if (!/^https?:|^[\w]+::/.test(o)) out.push(o) } else if (typeof o === "number") out.push(String(o)); else if (o && typeof o === "object") Object.values(o).forEach(v => strings(v, out)); return out };
 
-const artUrl=r=>r.doi?"https://doi.org/"+encodeURI(r.doi).replace(/[?#]/g,encodeURIComponent):safeUrl(r.pid);
-let oaireOff=0;
+    const artUrl = r => r.doi ? "https://doi.org/" + encodeURI(r.doi).replace(/[?#]/g, encodeURIComponent) : safeUrl(r.pid);
+    let oaireOff = 0;
 
-/* ---------- Check 3: deposit in a trusted repository (Horizon Europe MGA) ---------- */
-const TRUSTED=[["Zenodo",/(^|\.)zenodo\.org$/],["HAL",/(^|\.)hal\.science$|(^|\.)archives-ouvertes\.fr$|^hal\.[a-z]+\.fr$/],
-  ["<intR>²Dok",/intr2dok/],["DANS",/(^|\.)dans\.knaw\.nl$|(^|\.)datastations\.nl$/],["arXiv",/(^|\.)arxiv\.org$/],
-  ["Europe PMC",/(^|\.)europepmc\.org$|(^|\.)ncbi\.nlm\.nih\.gov$/],["OAPEN Library",/(^|\.)oapen\.org$/]];
-const NOTREPO=/researchgate|academia\.edu|semanticscholar|scholar\.archive\.org|core\.ac\.uk|google|scite|europepmc\.org\/abstract|doi\.org|unpaywall|openalex|base-search/i;
-const host=u=>{try{return new URL(u).hostname.toLowerCase()}catch{return""}};
-const VER={submittedVersion:"preprint",acceptedVersion:"accepted manuscript",publishedVersion:"published version"};
-function repoCheck(R,up,oa,e){
-  const locs=[];
-  (up?.oa_locations||[]).forEach(l=>locs.push({url:l.url_for_landing_page||l.url,name:l.repository_institution,repo:l.host_type==="repository",ver:l.version}));
-  (up?.oa_locations_embargoed||[]).forEach(l=>locs.push({url:l.url_for_landing_page||l.url,name:l.repository_institution,repo:l.host_type==="repository",ver:l.version,emb:l.embargo_date||true}));
-  (oa?.locations||[]).forEach(l=>locs.push({url:l.landing_page_url||l.pdf_url,name:l.source?.display_name,repo:l.source?.type==="repository",ver:l.version}));
-  if(e?.pmcid&&(e.inEPMC==="Y"||e.isOpenAccess==="Y"))locs.push({url:"https://europepmc.org/article/PMC/"+e.pmcid,name:"Europe PMC",repo:true,ver:e.isOpenAccess==="Y"||/author manuscript/i.test(JSON.stringify(e.pubTypeList||""))?"acceptedVersion":""});
-  if(/^10\.5281\/zenodo\./.test(R.doi))locs.push({url:"https://doi.org/"+R.doi,name:"Zenodo",repo:true,ver:"publishedVersion"});
-  if(/^10\.48550\/arxiv\./.test(R.doi))locs.push({url:"https://doi.org/"+R.doi,name:"arXiv",repo:true,ver:"submittedVersion"});
-  const seen=new Set(),hits=[],other=[];
-  for(const l of locs){const h=host(l.url),txt=h+" "+(l.name||"");
-    const t=TRUSTED.find(([n,re])=>re.test(h)||new RegExp("^"+reEsc(n)+"$","i").test(l.name||""));
-    if(t){const k=t[0]+l.ver;if(!seen.has(k)){seen.add(k);hits.push({...l,name:t[0]})}}
-    else if(l.repo&&h&&!NOTREPO.test(txt)&&!other.some(o=>host(o.url)===h))other.push({...l,name:l.name||h})}
-  const ok=hits.filter(h=>h.ver!=="submittedVersion");
-  R.repoHits=ok.length?ok:hits;R.repoOther=other;
-  if(ok.length)R.repo="yes";
-  else if(hits.length||other.length)R.repo="manual";
-  else R.repo=up||oa||e?"no":"unk";
-  if(R.repo==="manual")R.repoWhy=hits.length?"Preprint only, check for the accepted manuscript":"Repository not on the trusted list";}
+    /* ---------- Check 3: deposit in a trusted repository (Horizon Europe MGA) ---------- */
+    const TRUSTED = [["Zenodo", /(^|\.)zenodo\.org$/], ["HAL", /(^|\.)hal\.science$|(^|\.)archives-ouvertes\.fr$|^hal\.[a-z]+\.fr$/],
+    ["<intR>²Dok", /intr2dok/], ["DANS", /(^|\.)dans\.knaw\.nl$|(^|\.)datastations\.nl$/], ["arXiv", /(^|\.)arxiv\.org$/],
+    ["Europe PMC", /(^|\.)europepmc\.org$|(^|\.)ncbi\.nlm\.nih\.gov$/], ["OAPEN Library", /(^|\.)oapen\.org$/]];
+    const NOTREPO = /researchgate|academia\.edu|semanticscholar|scholar\.archive\.org|core\.ac\.uk|google|scite|europepmc\.org\/abstract|doi\.org|unpaywall|openalex|base-search/i;
+    const host = u => { try { return new URL(u).hostname.toLowerCase() } catch { return "" } };
+    const VER = { submittedVersion: "preprint", acceptedVersion: "accepted manuscript", publishedVersion: "published version" };
+    function repoCheck(R, up, oa, e) {
+      const locs = [];
+      (up?.oa_locations || []).forEach(l => locs.push({ url: l.url_for_landing_page || l.url, name: l.repository_institution, repo: l.host_type === "repository", ver: l.version }));
+      (up?.oa_locations_embargoed || []).forEach(l => locs.push({ url: l.url_for_landing_page || l.url, name: l.repository_institution, repo: l.host_type === "repository", ver: l.version, emb: l.embargo_date || true }));
+      (oa?.locations || []).forEach(l => locs.push({ url: l.landing_page_url || l.pdf_url, name: l.source?.display_name, repo: l.source?.type === "repository", ver: l.version }));
+      if (e?.pmcid && (e.inEPMC === "Y" || e.isOpenAccess === "Y")) locs.push({ url: "https://europepmc.org/article/PMC/" + e.pmcid, name: "Europe PMC", repo: true, ver: e.isOpenAccess === "Y" || /author manuscript/i.test(JSON.stringify(e.pubTypeList || "")) ? "acceptedVersion" : "" });
+      if (/^10\.5281\/zenodo\./.test(R.doi)) locs.push({ url: "https://doi.org/" + R.doi, name: "Zenodo", repo: true, ver: "publishedVersion" });
+      if (/^10\.48550\/arxiv\./.test(R.doi)) locs.push({ url: "https://doi.org/" + R.doi, name: "arXiv", repo: true, ver: "submittedVersion" });
+      const seen = new Set(), hits = [], other = [];
+      for (const l of locs) {
+        const h = host(l.url), txt = h + " " + (l.name || "");
+        const t = TRUSTED.find(([n, re]) => re.test(h) || new RegExp("^" + reEsc(n) + "$", "i").test(l.name || ""));
+        if (t) { const k = t[0] + l.ver; if (!seen.has(k)) { seen.add(k); hits.push({ ...l, name: t[0] }) } }
+        else if (l.repo && h && !NOTREPO.test(txt) && !other.some(o => host(o.url) === h)) other.push({ ...l, name: l.name || h })
+      }
+      const ok = hits.filter(h => h.ver !== "submittedVersion");
+      R.repoHits = ok.length ? ok : hits; R.repoOther = other;
+      if (ok.length) R.repo = "yes";
+      else if (hits.length || other.length) R.repo = "manual";
+      else R.repo = up || oa || e ? "no" : "unk";
+      if (R.repo === "manual") R.repoWhy = hits.length ? "Preprint only, check for the accepted manuscript" : "Repository not on the trusted list";
+    }
 
-/* ---------- other MSCA grants (possible double funding) ---------- */
-const grantCache={};let cordisOff=false,grantOaireOff=0;
-const GRANT_RE=/(?<![\w.\/-])10[1-9](?:[ .\u00a0]?\d){6}(?![\w])/g; // Horizon Europe grant numbers (101xxxxxx)
-const isMSCA=t=>/\bMSCA\b|Marie[\s-]+Sk[lł]odowska|HORIZON\.1\.2\b/i.test(t);
-function lookupGrant(n){
-  return grantCache[n]||=(async()=>{
-    if(!cordisOff){try{const j=await get("CORDIS","https://cordis.europa.eu/project/id/"+n+"?format=json",150);
-        if(j===null)return{n,none:true};
-        if(!j.relations&&!j.acronym)throw new TypeError("unexpected CORDIS answer");
-        const assoc=j.relations?.associations||[],prog=assoc.find(a=>a.contenttype==="programme")||{},topic=assoc.find(a=>a.type==="relatedTopic")||{};
-        const scheme=(j.relations?.categories||[]).find(c=>c.classification==="projectFundingSchemeCategory")||{};
-        return{n,acronym:j.acronym||"",title:j.title||"",prog:[prog.id,prog.title].filter(Boolean).join(" "),scheme:scheme.code||topic.code||"",msca:isMSCA(JSON.stringify(j.relations||{})),src:"CORDIS"}}
-      catch(x){if(x instanceof TypeError||/HTTP (403|0)/.test(x.message))cordisOff=true;else throw x}} // CORDIS not reachable from this browser: use OpenAIRE
-    if(grantOaireOff>=2)throw new Error("not reachable");
-    try{const o=await get("OpenAIRE","https://api.openaire.eu/graph/v1/projects?code="+n,300);grantOaireOff=0;
-      const p=(o?.results||[]).find(x=>String(x.code)===n);if(!p)return{n,none:true};
-      return{n,acronym:p.acronym||"",title:p.title||"",prog:"",scheme:"",msca:isMSCA(JSON.stringify(p)),src:"OpenAIRE"}}
-    catch(x){grantOaireOff+=/429/.test(x.message)?2:1;throw x}})();}
-async function grantCheck(R,segs,cfg){
-  const own=new Set(cfg.terms.award.map(t=>t.replace(/\D/g,"")).filter(Boolean));
-  const nums=new Set();segs.forEach(s=>(s.text.match(GRANT_RE)||[]).forEach(m=>{const d=m.replace(/\D/g,"");if(!own.has(d))nums.add(d)}));
-  R.grants=[];R.grantsUnchecked=[];
-  await Promise.all([...nums].map(n=>lookupGrant(n).then(g=>{if(g.msca)R.grants.push(g)},()=>{delete grantCache[n];R.grantsUnchecked.push(n)})));
-  R.grants.sort((a,b)=>a.n.localeCompare(b.n));}
-async function checkRow(row,cfg){
-  const R={row,pid:(cfg.pid>=0?row[cfg.pid]:"").trim(),doi:"",title:"",notes:[],found:{},oa:"unk",oaType:"",oaUrl:"",lic:"",full:false,status:"unk"};
-  const pid=cfg.pid>=0?row[cfg.pid]:"",tit=cfg.tit>=0?row[cfg.tit]:"";
-  R.doi=getDoi(pid)||getDoi(tit);R.title=tit;
-  const errs=[];const att=async(name,f)=>{try{return await f()}catch(e){errs.push(name);return undefined}};
-  const epmc=q=>get("Europe PMC","https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=1&query="+encodeURIComponent(q),150).then(j=>j?.resultList?.result?.[0]||null);
-  let ep;
-  if(!R.doi){ // PMID / PMCID
-    const pm=pid.match(/PMC\d+/i)?.[0],id=pid.match(/(?:pmid\D{0,3}|pubmed(?:\.ncbi\.nlm\.nih\.gov)?\/)(\d{5,9})/i)?.[1];
-    if(pm||id){ep=await att("Europe PMC",()=>epmc(pm?"PMCID:"+pm.toUpperCase():`EXT_ID:${id} AND SRC:MED`));
-      if(ep?.doi){R.doi=ep.doi.toLowerCase();R.notes.push("DOI found via PubMed")}}}
-  if(!R.doi){ // by title
-    const text=(tit||(/^https?:|^\S{0,30}$/.test(pid)?"":pid)).trim();
-    if(text.length>=12){
-      const j=await att("Crossref",()=>cr("?rows=5&select=DOI,title,type&query.bibliographic="+encodeURIComponent(text.slice(0,400)),true));
-      const c=(j?.message?.items||[]).map(x=>({x,s:simil(text,x.title?.[0]||"")+(x.type==="posted-content"?-.02:0)})).sort((a,b)=>b.s-a.s)[0];
-      if(c&&c.s>=.7){R.doi=c.x.DOI.toLowerCase();R.notes.push(c.s>=.9?"DOI found by title":"⚠ DOI found from a similar title, please check")}
-    }}
-  if(!R.doi){R.notes.push(errs.length?"Could not reach "+errs.join(", "):"⚠ DOI not found");return R}
-  const d=encodeURIComponent(R.doi),segs=[];
-  const key=$("key").value.trim();
-  const [c,oa,e,up]=await Promise.all([
-    att("Crossref",()=>cr("/"+d)),
-    att("OpenAlex",()=>get("OpenAlex","https://api.openalex.org/works/doi:"+d+"?select=title,open_access,best_oa_location,locations,awards,funders"+(key?"&api_key="+encodeURIComponent(key):""),120)),
-    ep||att("Europe PMC",()=>epmc(`DOI:"${R.doi}"`)),
-    get("Unpaywall","https://api.unpaywall.org/v2/"+d.replace(/%2F/gi,"/")+"?email="+encodeURIComponent(mail()),120).catch(()=>undefined)]);
-  let found=false,foundTitle="";
-  const add=(src,text,prose)=>{text=plain(text);if(text)segs.push({src,text,prose:!!prose})};
-  let prose=[];
-  if(c?.message){found=true;const m=c.message;foundTitle=m.title?.[0]||"";
-    (m.funder||[]).forEach(f=>add("Crossref",[f.name,...(f.award||[])].filter(Boolean).join(" · ")));
-    (m.project||[]).forEach(p=>add("Crossref",strings(p).join(" · ")));
-    prose.push(["Title",m.title?.[0]],["Abstract",m.abstract]);
-    (m.assertion||[]).forEach(a=>prose.push(["Publisher note",[a.label,a.value].filter(x=>typeof x==="string").join(": ")]));
-    const l=(m.license||[]).find(x=>/creativecommons/i.test(x.URL));if(l){R.lic=l.URL.replace(/.*creativecommons\.org\/(licenses|publicdomain)\//,"CC ").replace(/\/+$/,"").replace("/"," ");R.oa="sim"}}
-  else if(c===null){ // Zenodo, arXiv, etc.
-    const z=(await att("DataCite",()=>get("DataCite","https://api.datacite.org/dois/"+d,150)))?.data?.attributes;
-    if(z){found=true;foundTitle=z.titles?.[0]?.title||"";
-      (z.fundingReferences||[]).forEach(f=>add("DataCite",[f.funderName,f.awardNumber,f.awardTitle].filter(Boolean).join(" · ")));
-      prose.push(["Title",foundTitle],...(z.descriptions||[]).map(x=>["Abstract",x.description]));
-      const rs=(z.rightsList||[]),cc=rs.find(x=>/creativecommons|^cc[- ]/i.test((x.rightsUri||"")+(x.rightsIdentifier||"")));
-      if(cc||rs.some(x=>/open ?access/i.test((x.rights||"")+(x.rightsUri||""))))R.oa="sim";
-      else if(rs.some(x=>/(closed|restricted|embargoed) ?access/i.test((x.rights||"")+(x.rightsUri||""))))R.oa="nao";
-      if(cc)R.lic=cc.rightsIdentifier||cc.rights||"CC"}}
-  if(oa){found=true;foundTitle||=oa.title||"";
-    (oa.awards||[]).forEach(a=>add("OpenAlex",[a.funder_display_name,a.funder_award_id,a.display_name].filter(Boolean).join(" · ")));
-    (oa.funders||[]).forEach(f=>add("OpenAlex",f.display_name));
-    if(oa.open_access){R.oaType=oa.open_access.oa_status||"";R.oaUrl=oa.open_access.oa_url||"";
-      if(oa.open_access.is_oa)R.oa="sim";else if(R.oa!=="sim"&&oa.open_access.is_oa===false)R.oa="nao"}
-    R.lic||=oa.best_oa_location?.license||""}
-  if(e){found=true;foundTitle||=e.title||"";
-    (e.grantsList?.grant||[]).forEach(g=>add("Europe PMC",[g.agency,g.grantId,g.acronym].filter(Boolean).join(" · ")));
-    prose.push(["Title",e.title],["Abstract",e.abstractText]);
-    if(e.isOpenAccess==="Y"){R.oa="sim";R.oaUrl||=e.pmcid?"https://europepmc.org/article/PMC/"+e.pmcid:"";R.lic||=e.license||""}
-    if(e.pmcid&&e.isOpenAccess==="Y"){
-      const x=await get("Europe PMC","https://www.ebi.ac.uk/europepmc/webservices/rest/"+e.pmcid+"/fullTextXML",150,true).catch(()=>null);
-      if(x){const doc=new DOMParser().parseFromString(x,"text/xml");
-        if(!doc.querySelector("parsererror")){doc.querySelectorAll("ref-list").forEach(n=>n.remove()); // references do not count
-          const w=doc.createTreeWalker(doc,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())a.push(w.currentNode.data);
-          prose.push(["Full text",a.join(" ")]);R.full=a.length>50}}}}
-  if(typeof up?.is_oa==="boolean"){ // Unpaywall decides; other databases are only a fallback
-    const l=up.best_oa_location;R.oa=up.is_oa?"sim":"nao";R.oaType=up.oa_status||"";R.oaUrl=up.is_oa?l?.url||R.oaUrl:"";R.lic=up.is_oa?l?.license||R.lic:"";R.oaSrc="Unpaywall"}
-  else{if(up===undefined)R.notes.push("Unpaywall did not respond");if(R.oa!=="unk")R.oaSrc="other databases"}
-  if(R.oa==="sim"&&R.oaType==="closed")R.oaType="";
-  prose.forEach(([s,t])=>add(s,t,true));
-  const scan=()=>CATS.forEach(([k])=>{if(cfg.terms[k].length)R.found[k]=search(cfg.terms[k],k,segs)});
-  scan();
-  // OpenAIRE links articles to EU projects but allows few requests per hour, so it is only used when nothing was found yet
-  if(found&&!Object.values(R.found).some(Boolean)&&oaireOff<2){
-    try{const o=await get("OpenAIRE","https://api.openaire.eu/graph/v1/researchProducts?pid="+d,300);oaireOff=0;
-      (o?.results||[]).forEach(x=>(x.projects||[]).forEach(p=>add("OpenAIRE",strings(p).join(" · "))));scan()}
-    catch(x){oaireOff+=/429/.test(x.message)?2:1}}
-  repoCheck(R,up,oa,e);
-  await grantCheck(R,segs,cfg);
-  R.title=foundTitle?plain(foundTitle):R.title;
-  if(tit&&foundTitle&&cfg.tit!==cfg.pid&&simil(tit,foundTitle)<.5)R.notes.push("⚠ The title in the list does not match the DOI");
-  const any=Object.values(R.found).some(Boolean);
-  if(any)R.status="sim";
-  else if(errs.length){R.notes.push("Could not reach "+[...new Set(errs)].join(", "))}
-  else if(!found)R.notes.push("⚠ DOI not in any database");
-  else R.status="nao";
-  if(R.status==="nao")R.notes.push(R.full?"Full text read":"Metadata only, full text not read");
-  return R}
+    /* ---------- other MSCA grants (possible double funding) ---------- */
+    const grantCache = {}; let cordisOff = false, grantOaireOff = 0;
+    const GRANT_RE = /(?<![\w.\/-])10[1-9](?:[ .\u00a0]?\d){6}(?![\w])/g; // Horizon Europe grant numbers (101xxxxxx)
+    const isMSCA = t => /\bMSCA\b|Marie[\s-]+Sk[lł]odowska|HORIZON\.1\.2\b/i.test(t);
+    function lookupGrant(n) {
+      return grantCache[n] ||= (async () => {
+        if (!cordisOff) {
+          try {
+            const j = await get("CORDIS", "https://cordis.europa.eu/project/id/" + n + "?format=json", 150);
+            if (j === null) return { n, none: true };
+            if (!j.relations && !j.acronym) throw new TypeError("unexpected CORDIS answer");
+            const assoc = j.relations?.associations || [], prog = assoc.find(a => a.contenttype === "programme") || {}, topic = assoc.find(a => a.type === "relatedTopic") || {};
+            const scheme = (j.relations?.categories || []).find(c => c.classification === "projectFundingSchemeCategory") || {};
+            return { n, acronym: j.acronym || "", title: j.title || "", prog: [prog.id, prog.title].filter(Boolean).join(" "), scheme: scheme.code || topic.code || "", msca: isMSCA(JSON.stringify(j.relations || {})), src: "CORDIS" }
+          }
+          catch (x) { if (x instanceof TypeError || /HTTP (403|0)/.test(x.message)) cordisOff = true; else throw x }
+        } // CORDIS not reachable from this browser: use OpenAIRE
+        if (grantOaireOff >= 2) throw new Error("not reachable");
+        try {
+          const o = await get("OpenAIRE", "https://api.openaire.eu/graph/v1/projects?code=" + n, 300); grantOaireOff = 0;
+          const p = (o?.results || []).find(x => String(x.code) === n); if (!p) return { n, none: true };
+          return { n, acronym: p.acronym || "", title: p.title || "", prog: "", scheme: "", msca: isMSCA(JSON.stringify(p)), src: "OpenAIRE" }
+        }
+        catch (x) { grantOaireOff += /429/.test(x.message) ? 2 : 1; throw x }
+      })();
+    }
+    async function grantCheck(R, segs, cfg) {
+      const own = new Set(cfg.terms.award.map(t => t.replace(/\D/g, "")).filter(Boolean));
+      const nums = new Set(); segs.forEach(s => (s.text.match(GRANT_RE) || []).forEach(m => { const d = m.replace(/\D/g, ""); if (!own.has(d)) nums.add(d) }));
+      R.grants = []; R.grantsUnchecked = [];
+      await Promise.all([...nums].map(n => lookupGrant(n).then(g => { if (g.msca) R.grants.push(g) }, () => { delete grantCache[n]; R.grantsUnchecked.push(n) })));
+      R.grants.sort((a, b) => a.n.localeCompare(b.n));
+    }
+    async function checkRow(row, cfg) {
+      const R = { row, pid: (cfg.pid >= 0 ? row[cfg.pid] : "").trim(), doi: "", title: "", notes: [], found: {}, oa: "unk", oaType: "", oaUrl: "", lic: "", full: false, status: "unk" };
+      const pid = cfg.pid >= 0 ? row[cfg.pid] : "", tit = cfg.tit >= 0 ? row[cfg.tit] : "";
+      R.doi = getDoi(pid) || getDoi(tit); R.title = tit;
+      const errs = []; const att = async (name, f) => { try { return await f() } catch (e) { errs.push(name); return undefined } };
+      const epmc = q => get("Europe PMC", "https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=1&query=" + encodeURIComponent(q), 150).then(j => j?.resultList?.result?.[0] || null);
+      let ep;
+      if (!R.doi) { // PMID / PMCID
+        const pm = pid.match(/PMC\d+/i)?.[0], id = pid.match(/(?:pmid\D{0,3}|pubmed(?:\.ncbi\.nlm\.nih\.gov)?\/)(\d{5,9})/i)?.[1];
+        if (pm || id) {
+          ep = await att("Europe PMC", () => epmc(pm ? "PMCID:" + pm.toUpperCase() : `EXT_ID:${id} AND SRC:MED`));
+          if (ep?.doi) { R.doi = ep.doi.toLowerCase(); R.notes.push("DOI found via PubMed") }
+        }
+      }
+      if (!R.doi) { // by title
+        const text = (tit || (/^https?:|^\S{0,30}$/.test(pid) ? "" : pid)).trim();
+        if (text.length >= 12) {
+          const j = await att("Crossref", () => cr("?rows=5&select=DOI,title,type&query.bibliographic=" + encodeURIComponent(text.slice(0, 400)), true));
+          const c = (j?.message?.items || []).map(x => ({ x, s: simil(text, x.title?.[0] || "") + (x.type === "posted-content" ? -.02 : 0) })).sort((a, b) => b.s - a.s)[0];
+          if (c && c.s >= .7) { R.doi = c.x.DOI.toLowerCase(); R.notes.push(c.s >= .9 ? "DOI found by title" : "⚠ DOI found from a similar title, please check") }
+        }
+      }
+      if (!R.doi) { R.notes.push(errs.length ? "Could not reach " + errs.join(", ") : "⚠ DOI not found"); return R }
+      const d = encodeURIComponent(R.doi), segs = [];
+      const key = $("key").value.trim();
+      const [c, oa, e, up] = await Promise.all([
+        att("Crossref", () => cr("/" + d)),
+        att("OpenAlex", () => get("OpenAlex", "https://api.openalex.org/works/doi:" + d + "?select=title,open_access,best_oa_location,locations,awards,funders" + (key ? "&api_key=" + encodeURIComponent(key) : ""), 120)),
+        ep || att("Europe PMC", () => epmc(`DOI:"${R.doi}"`)),
+        get("Unpaywall", "https://api.unpaywall.org/v2/" + d.replace(/%2F/gi, "/") + "?email=" + encodeURIComponent(mail()), 120).catch(() => undefined)]);
+      let found = false, foundTitle = "";
+      const add = (src, text, prose) => { text = plain(text); if (text) segs.push({ src, text, prose: !!prose }) };
+      let prose = [];
+      if (c?.message) {
+        found = true; const m = c.message; foundTitle = m.title?.[0] || "";
+        (m.funder || []).forEach(f => add("Crossref", [f.name, ...(f.award || [])].filter(Boolean).join(" · ")));
+        (m.project || []).forEach(p => add("Crossref", strings(p).join(" · ")));
+        prose.push(["Title", m.title?.[0]], ["Abstract", m.abstract]);
+        (m.assertion || []).forEach(a => prose.push(["Publisher note", [a.label, a.value].filter(x => typeof x === "string").join(": ")]));
+        const l = (m.license || []).find(x => /creativecommons/i.test(x.URL)); if (l) { R.lic = l.URL.replace(/.*creativecommons\.org\/(licenses|publicdomain)\//, "CC ").replace(/\/+$/, "").replace("/", " "); R.oa = "sim" }
+      }
+      else if (c === null) { // Zenodo, arXiv, etc.
+        const z = (await att("DataCite", () => get("DataCite", "https://api.datacite.org/dois/" + d, 150)))?.data?.attributes;
+        if (z) {
+          found = true; foundTitle = z.titles?.[0]?.title || "";
+          (z.fundingReferences || []).forEach(f => add("DataCite", [f.funderName, f.awardNumber, f.awardTitle].filter(Boolean).join(" · ")));
+          prose.push(["Title", foundTitle], ...(z.descriptions || []).map(x => ["Abstract", x.description]));
+          const rs = (z.rightsList || []), cc = rs.find(x => /creativecommons|^cc[- ]/i.test((x.rightsUri || "") + (x.rightsIdentifier || "")));
+          if (cc || rs.some(x => /open ?access/i.test((x.rights || "") + (x.rightsUri || "")))) R.oa = "sim";
+          else if (rs.some(x => /(closed|restricted|embargoed) ?access/i.test((x.rights || "") + (x.rightsUri || "")))) R.oa = "nao";
+          if (cc) R.lic = cc.rightsIdentifier || cc.rights || "CC"
+        }
+      }
+      if (oa) {
+        found = true; foundTitle ||= oa.title || "";
+        (oa.awards || []).forEach(a => add("OpenAlex", [a.funder_display_name, a.funder_award_id, a.display_name].filter(Boolean).join(" · ")));
+        (oa.funders || []).forEach(f => add("OpenAlex", f.display_name));
+        if (oa.open_access) {
+          R.oaType = oa.open_access.oa_status || ""; R.oaUrl = oa.open_access.oa_url || "";
+          if (oa.open_access.is_oa) R.oa = "sim"; else if (R.oa !== "sim" && oa.open_access.is_oa === false) R.oa = "nao"
+        }
+        R.lic ||= oa.best_oa_location?.license || ""
+      }
+      if (e) {
+        found = true; foundTitle ||= e.title || "";
+        (e.grantsList?.grant || []).forEach(g => add("Europe PMC", [g.agency, g.grantId, g.acronym].filter(Boolean).join(" · ")));
+        prose.push(["Title", e.title], ["Abstract", e.abstractText]);
+        if (e.isOpenAccess === "Y") { R.oa = "sim"; R.oaUrl ||= e.pmcid ? "https://europepmc.org/article/PMC/" + e.pmcid : ""; R.lic ||= e.license || "" }
+        if (e.pmcid && e.isOpenAccess === "Y") {
+          const x = await get("Europe PMC", "https://www.ebi.ac.uk/europepmc/webservices/rest/" + e.pmcid + "/fullTextXML", 150, true).catch(() => null);
+          if (x) {
+            const doc = new DOMParser().parseFromString(x, "text/xml");
+            if (!doc.querySelector("parsererror")) {
+              doc.querySelectorAll("ref-list").forEach(n => n.remove()); // references do not count
+              const w = doc.createTreeWalker(doc, NodeFilter.SHOW_TEXT), a = []; while (w.nextNode()) a.push(w.currentNode.data);
+              prose.push(["Full text", a.join(" ")]); R.full = a.length > 50
+            }
+          }
+        }
+      }
+      if (typeof up?.is_oa === "boolean") { // Unpaywall decides; other databases are only a fallback
+        const l = up.best_oa_location; R.oa = up.is_oa ? "sim" : "nao"; R.oaType = up.oa_status || ""; R.oaUrl = up.is_oa ? l?.url || R.oaUrl : ""; R.lic = up.is_oa ? l?.license || R.lic : ""; R.oaSrc = "Unpaywall"
+      }
+      else { if (up === undefined) R.notes.push("Unpaywall did not respond"); if (R.oa !== "unk") R.oaSrc = "other databases" }
+      if (R.oa === "sim" && R.oaType === "closed") R.oaType = "";
+      prose.forEach(([s, t]) => add(s, t, true));
+      const scan = () => CATS.forEach(([k]) => { if (cfg.terms[k].length) R.found[k] = search(cfg.terms[k], k, segs) });
+      scan();
+      // OpenAIRE links articles to EU projects but allows few requests per hour, so it is only used when nothing was found yet
+      if (found && !Object.values(R.found).some(Boolean) && oaireOff < 2) {
+        try {
+          const o = await get("OpenAIRE", "https://api.openaire.eu/graph/v1/researchProducts?pid=" + d, 300); oaireOff = 0;
+          (o?.results || []).forEach(x => (x.projects || []).forEach(p => add("OpenAIRE", strings(p).join(" · ")))); scan()
+        }
+        catch (x) { oaireOff += /429/.test(x.message) ? 2 : 1 }
+      }
+      repoCheck(R, up, oa, e);
+      await grantCheck(R, segs, cfg);
+      R.title = foundTitle ? plain(foundTitle) : R.title;
+      if (tit && foundTitle && cfg.tit !== cfg.pid && simil(tit, foundTitle) < .5) R.notes.push("⚠ The title in the list does not match the DOI");
+      const any = Object.values(R.found).some(Boolean);
+      if (any) R.status = "sim";
+      else if (errs.length) { R.notes.push("Could not reach " + [...new Set(errs)].join(", ")) }
+      else if (!found) R.notes.push("⚠ DOI not in any database");
+      else R.status = "nao";
+      if (R.status === "nao") R.notes.push(R.full ? "Full text read" : "Metadata only, full text not read");
+      return R
+    }
 
-/* ---------- run ---------- */
-const split=s=>String(s||"").split(/[\n;|]+/).map(x=>x.trim().replace(/^(\d+)\.0$/,"$1")).filter(x=>x.replace(/[^\p{L}\p{N}]/gu,"").length>1);
-function cfgFor(row){const terms={};CATS.forEach(([k])=>{const i=+$("c_"+k).value;
-    let own=i>=0?split(row[i]):[];if(k==="award")own=own.flatMap(x=>x.split(/,\s*/)).filter(x=>/\d/.test(x));
-    terms[k]=[...new Set([...split($("t_"+k).value),...own])]});
-  return{pid:+$("cPid").value,tit:+$("cTit").value,terms}}
-async function run(todo){
-  running=true;stopFlag=false;oaireOff=0;
-  try{PREF.forEach(k=>localStorage.setItem("consta_"+k,$(k).value.trim()))}catch{}
-  const locks=document.querySelectorAll("input,textarea,select,#go,#retry,#forget");locks.forEach(x=>x.disabled=true);
-  $("stop").hidden=false;$("bar").hidden=false;$("bar").max=todo.length;$("bar").value=0;$("out").hidden=false;
-  let n=0,next=0,last=0;$("msg").textContent=`0 of ${todo.length}`;
-  const worker=async()=>{while(next<todo.length&&!stopFlag){const i=todo[next++];
-    const c=jobs[i].cfg;
-    if(!Object.values(c.terms).some(t=>t.length)){results[i]=await checkRow(jobs[i].row,c).catch(fail(i));results[i].status="unk";results[i].notes.unshift("⚠ No search terms for this row")}
-    else results[i]=await checkRow(jobs[i].row,c).catch(fail(i));
-    $("bar").value=++n;$("msg").textContent=`${n} of ${todo.length}`;if(Date.now()-last>500||n<4){render();last=Date.now()}}};
-  const fail=i=>()=>({row:jobs[i].row,doi:"",title:"",notes:["Unexpected error on this row"],found:{},oa:"unk",status:"unk"});
-  await Promise.all(Array.from({length:8},worker));
-  running=false;locks.forEach(x=>x.disabled=false);$("stop").hidden=true;$("bar").hidden=true;
-  $("msg").textContent=stopFlag?`Stopped at ${n} of ${todo.length}.`:"Done.";render()}
-let jobs=[],outHead=[];
-$("go").onclick=()=>{
-  if(!data.length){$("msg").textContent="Add your article list (step 1).";return}
-  if(+$("cPid").value<0&&+$("cTit").value<0){$("msg").textContent="Choose the PID or title column (step 1).";return}
-  if(!$("email").checkValidity()){$("msg").textContent="The email in Advanced settings is not valid.";$("email").closest("details").open=true;$("email").focus();return}
-  jobs=data.map(row=>({row,cfg:cfgFor(row)}));
-  if(!jobs.some(j=>Object.values(j.cfg.terms).some(t=>t.length))){$("msg").textContent="Enter at least one search term (step 2).";return}
-  outHead=[...head];results=[];filter="all";run(jobs.map((_,i)=>i))};
-$("stop").onclick=()=>{stopFlag=true;$("msg").textContent="Stopping…"};
-$("retry").onclick=()=>run(jobs.map((_,i)=>i).filter(i=>!results[i]||results[i].status==="unk"));
+    /* ---------- run ---------- */
+    const split = s => String(s || "").split(/[\n;|]+/).map(x => x.trim().replace(/^(\d+)\.0$/, "$1")).filter(x => x.replace(/[^\p{L}\p{N}]/gu, "").length > 1);
+    function cfgFor(row) {
+      const terms = {}; CATS.forEach(([k]) => {
+        const i = +$("c_" + k).value;
+        let own = i >= 0 ? split(row[i]) : []; if (k === "award") own = own.flatMap(x => x.split(/,\s*/)).filter(x => /\d/.test(x));
+        terms[k] = [...new Set([...split($("t_" + k).value), ...own])]
+      });
+      return { pid: +$("cPid").value, tit: +$("cTit").value, terms }
+    }
+    async function run(todo) {
+      running = true; stopFlag = false; oaireOff = 0;
+      try { PREF.forEach(k => localStorage.setItem("consta_" + k, $(k).value.trim())) } catch { }
+      const locks = document.querySelectorAll("input,textarea,select,#go,#forget"); locks.forEach(x => x.disabled = true);
+      $("stop").hidden = false; $("bar").hidden = false; $("bar").max = todo.length; $("bar").value = 0; $("out").hidden = false;
+      let n = 0, next = 0, last = 0; $("msg").textContent = `0 of ${todo.length}`;
+      const worker = async () => {
+        while (next < todo.length && !stopFlag) {
+          const i = todo[next++];
+          const c = jobs[i].cfg;
+          if (!Object.values(c.terms).some(t => t.length)) { results[i] = await checkRow(jobs[i].row, c).catch(fail(i)); results[i].status = "unk"; results[i].notes.unshift("⚠ No search terms for this row") }
+          else results[i] = await checkRow(jobs[i].row, c).catch(fail(i));
+          $("bar").value = ++n; $("msg").textContent = `${n} of ${todo.length}`; if (Date.now() - last > 500 || n < 4) { render(); last = Date.now() }
+        }
+      };
+      const fail = i => () => ({ row: jobs[i].row, doi: "", title: "", notes: ["Unexpected error on this row"], found: {}, oa: "unk", status: "unk" });
+      await Promise.all(Array.from({ length: 8 }, worker));
+      running = false; locks.forEach(x => x.disabled = false); $("stop").hidden = true; $("bar").hidden = true;
+      $("msg").textContent = stopFlag ? `Stopped at ${n} of ${todo.length}.` : "Done."; render()
+    }
+    let jobs = [], outHead = [];
+    $("go").onclick = () => {
+      if (!data.length) { $("msg").textContent = "Add your article list (step 1)."; return }
+      if (+$("cPid").value < 0 && +$("cTit").value < 0) { $("msg").textContent = "Choose the PID or title column (step 1)."; return }
+      if (!$("email").checkValidity()) { $("msg").textContent = "The email in Advanced settings is not valid."; $("email").closest("details").open = true; $("email").focus(); return }
+      jobs = data.map(row => ({ row, cfg: cfgFor(row) }));
+      if (!jobs.some(j => Object.values(j.cfg.terms).some(t => t.length))) { $("msg").textContent = "Enter at least one search term (step 2)."; return }
+      outHead = [...head]; results = []; filter = "all"; run(jobs.map((_, i) => i))
+    };
+    $("stop").onclick = () => { stopFlag = true; $("msg").textContent = "Stopping…" };
+    const FL = { all: "All", sim: "Found", nao: "Not found", unk: "Not verified", oano: "Not open access", repono: "Not in trusted repository", repoman: "Repository: check manually", msca: "Other MSCA grant" };
+    const pass = (r, f) => f === "all" || (f === "oano" ? r.oa === "nao" : f === "repono" ? r.repo === "no" : f === "repoman" ? r.repo === "manual" : f === "msca" ? !!r.grants?.length : r.status === f);
+    const tag = (v, y, n) => `<span class="tag ${v}">${v === "sim" ? y : v === "nao" ? n : "Not verified"}</span>`;
+    const catVal = (r, k) => !(k in r.found) ? "—" : r.found[k] ? "sim" : r.status === "unk" ? "unk" : r.status === "nao" || r.status === "sim" ? "nao" : "unk";
+    const REPO = { yes: ["sim", "Yes"], no: ["nao", "No"], manual: ["unk", "Check manually"], unk: ["unk", "Not verified"] };
+    const repoTxt = l => l.name + (VER[l.ver] ? ` (${VER[l.ver]})` : "") + (l.emb ? " (embargoed" + (typeof l.emb === "string" ? " until " + l.emb : "") + ")" : "");
+    function repoCell(r) {
+      if (!r.repo) return "—"; const [c, t] = REPO[r.repo];
+      return `<span class="tag ${c}">${t}</span>` + [...(r.repoHits || []), ...(r.repo === "yes" ? [] : r.repoOther || [])].map(l => `<br><span class="mut">${safeUrl(l.url) ? `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(repoTxt(l))}</a>` : esc(repoTxt(l))}</span>`).join("") + (r.repoWhy ? `<br><span class="warn">${esc(r.repoWhy)}</span>` : "")
+    }
+    const grantTxt = g => [g.n, g.acronym, g.scheme].filter(Boolean).join(" · ");
+    function grantCell(r) {
+      if (!r.grants) return "—";
+      return (r.grants.length ? r.grants.map(g => `<div><a target="_blank" rel="noopener" href="https://cordis.europa.eu/project/id/${esc(g.n)}">${esc(grantTxt(g))}</a></div>`).join("") : `<span class="mut">None found</span>`) + (r.grantsUnchecked.length ? `<div class="warn">Not checked: ${esc(r.grantsUnchecked.join(", "))}</div>` : "")
+    }
+    function render() {
+      const rs = results.filter(Boolean);
+      $("filters").innerHTML = Object.entries(FL).map(([k, l]) => `<button class="f" data-f="${k}" aria-pressed="${filter === k}">${l}: ${rs.filter(r => pass(r, k)).length}</button>`).join("");
+      $("tb").innerHTML = rs.filter(r => pass(r, filter)).map(r => {
+        const cat = k => { const v = catVal(r, k); return v === "—" ? "—" : v === "sim" ? `<span class="tag sim">Found</span><br><span class="mut">${esc(r.found[k].term)}</span>` : v === "nao" ? "Not found" : "?" };
+        const ev = CATS.map(([k]) => r.found[k]).filter(Boolean).map(x => `<div><b>${esc(x.src)}:</b> ${esc(x.pre)}<mark>${esc(x.hit)}</mark>${esc(x.post)}</div>`).join("");
+        const url = safeUrl(r.oaUrl);
+        return `<tr><td>${tag(r.status, "Found", "Not found")}</td><td class="art">${esc(r.title || "(no title)")}${r.doi ? `<br><span class="mut">${esc(r.doi)}</span>` : ""}${artUrl(r) ? `<br><a target="_blank" rel="noopener" href="${esc(artUrl(r))}">Go to article</a>` : ""}</td>${CATS.map(([k]) => `<td>${cat(k)}</td>`).join("")}<td>${tag(r.oa, "Yes", "No")}${r.oaSrc ? `<br><span class="mut">${esc(r.oaSrc)}</span>` : ""}${r.oa === "sim" ? `<br><span class="mut">${esc([r.oaType, r.lic].filter(Boolean).join(", "))}</span>${url ? `<br><a target="_blank" rel="noopener" href="${esc(url)}">Free version</a>` : ""}` : ""}</td><td>${repoCell(r)}</td><td>${grantCell(r)}</td><td class="ev">${ev}${r.notes.map(n => `<div class="${n[0] === "⚠" || /^Could not/.test(n) ? "warn" : "mut"}">${esc(n)}</div>`).join("")}</td></tr>`
+      }).join("") || `<tr><td colspan="9" class="mut">No articles here.</td></tr>`
+    }
+    $("filters").onclick = e => { const f = e.target.closest("[data-f]")?.dataset.f; if (f) { filter = f; render() } };
 
-const FL={all:"All",sim:"Found",nao:"Not found",unk:"Not verified",oano:"Not open access",repono:"Not in trusted repository",repoman:"Repository: check manually",msca:"Other MSCA grant"};
-const pass=(r,f)=>f==="all"||(f==="oano"?r.oa==="nao":f==="repono"?r.repo==="no":f==="repoman"?r.repo==="manual":f==="msca"?!!r.grants?.length:r.status===f);
-const tag=(v,y,n)=>`<span class="tag ${v}">${v==="sim"?y:v==="nao"?n:"Not verified"}</span>`;
-const catVal=(r,k)=>!(k in r.found)?"—":r.found[k]?"sim":r.status==="unk"?"unk":r.status==="nao"||r.status==="sim"?"nao":"unk";
-const REPO={yes:["sim","Yes"],no:["nao","No"],manual:["unk","Check manually"],unk:["unk","Not verified"]};
-const repoTxt=l=>l.name+(VER[l.ver]?` (${VER[l.ver]})`:"")+(l.emb?" (embargoed"+(typeof l.emb==="string"?" until "+l.emb:"")+")":"");
-function repoCell(r){if(!r.repo)return"—";const[c,t]=REPO[r.repo];
-  return`<span class="tag ${c}">${t}</span>`+[...(r.repoHits||[]),...(r.repo==="yes"?[]:r.repoOther||[])].map(l=>`<br><span class="mut">${safeUrl(l.url)?`<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(repoTxt(l))}</a>`:esc(repoTxt(l))}</span>`).join("")+(r.repoWhy?`<br><span class="warn">${esc(r.repoWhy)}</span>`:"")}
-const grantTxt=g=>[g.n,g.acronym,g.scheme].filter(Boolean).join(" · ");
-function grantCell(r){if(!r.grants)return"—";
-  return(r.grants.length?r.grants.map(g=>`<div><a target="_blank" rel="noopener" href="https://cordis.europa.eu/project/id/${esc(g.n)}">${esc(grantTxt(g))}</a></div>`).join(""):`<span class="mut">None found</span>`)+(r.grantsUnchecked.length?`<div class="warn">Not checked: ${esc(r.grantsUnchecked.join(", "))}</div>`:"")}
-function render(){
-  const rs=results.filter(Boolean);
-  $("filters").innerHTML=Object.entries(FL).map(([k,l])=>`<button class="f" data-f="${k}" aria-pressed="${filter===k}">${l}: ${rs.filter(r=>pass(r,k)).length}</button>`).join("");
-  $("retry").hidden=running||!jobs.some((_,i)=>!results[i]||results[i].status==="unk");
-  $("tb").innerHTML=rs.filter(r=>pass(r,filter)).map(r=>{
-    const cat=k=>{const v=catVal(r,k);return v==="—"?"—":v==="sim"?`<span class="tag sim">Found</span><br><span class="mut">${esc(r.found[k].term)}</span>`:v==="nao"?"Not found":"?"};
-    const ev=CATS.map(([k])=>r.found[k]).filter(Boolean).map(x=>`<div><b>${esc(x.src)}:</b> ${esc(x.pre)}<mark>${esc(x.hit)}</mark>${esc(x.post)}</div>`).join("");
-    const url=safeUrl(r.oaUrl);
-    return `<tr><td>${tag(r.status,"Found","Not found")}</td><td class="art">${esc(r.title||"(no title)")}${r.doi?`<br><span class="mut">${esc(r.doi)}</span>`:""}${artUrl(r)?`<br><a target="_blank" rel="noopener" href="${esc(artUrl(r))}">Go to article</a>`:""}</td>${CATS.map(([k])=>`<td>${cat(k)}</td>`).join("")}<td>${tag(r.oa,"Yes","No")}${r.oaSrc?`<br><span class="mut">${esc(r.oaSrc)}</span>`:""}${r.oa==="sim"?`<br><span class="mut">${esc([r.oaType,r.lic].filter(Boolean).join(", "))}</span>${url?`<br><a target="_blank" rel="noopener" href="${esc(url)}">Free version</a>`:""}`:""}</td><td>${repoCell(r)}</td><td>${grantCell(r)}</td><td class="ev">${ev}${r.notes.map(n=>`<div class="${n[0]==="⚠"||/^Could not/.test(n)?"warn":"mut"}">${esc(n)}</div>`).join("")}</td></tr>`}).join("")||`<tr><td colspan="9" class="mut">No articles here.</td></tr>`}
-$("filters").onclick=e=>{const f=e.target.closest("[data-f]")?.dataset.f;if(f){filter=f;render()}};
-
-/* ---------- export: original columns + results ---------- */
-function table(){const T={sim:"Found",nao:"Not found",unk:"Not verified","—":""};
-  return[[...outHead,"DOI found","Article link","Funding","Award","Programme","Project","Open access","OA source","OA type","Licence","Trusted repository","Repository details","Other MSCA grants","Grants not checked","Where found","Notes"],
-  ...jobs.map((j,i)=>{const r=results[i];if(!r)return[...j.row,"","","Not verified"];
-    return[...j.row,r.doi,artUrl(r),T[r.status],...CATS.map(([k])=>T[catVal(r,k)]),{sim:"Yes",nao:"No",unk:"Not verified"}[r.oa],r.oaSrc||"",r.oaType||"",r.lic||"",r.repo?REPO[r.repo][1]:"",[...(r.repoHits||[]),...(r.repo==="yes"?[]:r.repoOther||[])].map(l=>repoTxt(l)+" "+(l.url||"")).concat(r.repoWhy||[]).join(" | "),
-      (r.grants||[]).map(g=>grantTxt(g)+" (https://cordis.europa.eu/project/id/"+g.n+")").join(" | "),(r.grantsUnchecked||[]).join(", "),
-      CATS.map(([k])=>r.found[k]).filter(Boolean).map(x=>`${x.src}: ${x.pre}${x.hit}${x.post}`).join(" | "),r.notes.join("; ")]})]}
-function save(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-$("csv").onclick=()=>save(new Blob(["﻿"+table().map(r=>r.map(c=>{c=String(c??"");if(/^[=+@]/.test(c))c="'"+c;return'"'+c.replace(/"/g,'""')+'"'}).join(";")).join("\r\n")],{type:"text/csv"}),"results.csv");
-$("xlsx").onclick=async()=>{try{const X=await loadX(),w=X.utils.book_new();X.utils.book_append_sheet(w,X.utils.aoa_to_sheet(table().map(r=>r.map(c=>String(c??"").slice(0,32000)))),"Results");X.writeFile(w,"results.xlsx")}catch(x){$("msg").textContent=x.message}};
-</script>
+  </script>
 </body>
+
 </html>
