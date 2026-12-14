@@ -19,6 +19,8 @@ Give it a list of articles and it tells you, for each one, whether its funding i
 | **Not found** | No term appeared in the public records. If the notes say "Metadata only", check the PDF. |
 | **Not verified** | The DOI could not be identified, or a database did not respond. Run the check again to retry. |
 
+**Preprints:** if a PID is a preprint (arXiv, bioRxiv, medRxiv, Research Square, SSRN, etc.), the app finds the published version through Crossref, DataCite or OpenAlex and checks that one instead. Both DOIs are shown. If there is no published version yet, the results refer to the preprint and the notes say so.
+
 **Trusted repository** (Horizon Europe Model Grant Agreement): **Yes** if the accepted manuscript or published version is in Zenodo, HAL, <intR>²Dok, DANS, arXiv, Europe PMC or the OAPEN Library. **Check manually** for institutional or other repositories, or a preprint-only deposit. Generic platforms such as ResearchGate do not count.
 
 **Other MSCA grants** (possible double funding): Horizon Europe grant numbers (101xxxxxx) found in the article's records or open full text, other than the ones you entered, that CORDIS lists as Marie Skłodowska-Curie Actions. Each one links to its CORDIS page.

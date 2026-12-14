@@ -472,7 +472,8 @@
         <li><b>Not found:</b> none of your terms appeared in the public records. The article may still acknowledge the
           funding in its text.</li>
         <li><b>Not verified:</b> the DOI could not be identified, or a database did not respond.</li>
-        <li><b>Trusted repository:</b> checks whether the accepted manuscript or published version is deposited in
+        <li><b>Preprints:</b> if a PID is a preprint (arXiv, bioRxiv, medRxiv, Research Square, SSRN, etc.), the app looks for the published version and checks that one instead. Both DOIs are shown. If no published version is found, the results refer to the preprint and the notes say so.</li>
+<li><b>Trusted repository:</b> checks whether the accepted manuscript or published version is deposited in
           Zenodo, HAL, &lt;intR&gt;²Dok, DANS, arXiv, Europe PMC or the OAPEN Library, the repositories recognised for
           the Horizon Europe Model Grant Agreement. Institutional and other repositories are marked <b>Check
             manually</b>, as is a preprint-only deposit. Generic platforms such as ResearchGate do not count. Deposits
@@ -632,7 +633,11 @@
     }
     const DEFAULT_EMAIL = "doi-verifier@janicemv.github.io"; // contact address required by Unpaywall
     const mail = () => $("email").value.trim() || DEFAULT_EMAIL;
-    const cr = (path, search) => get("Crossref", "https://api.crossref.org/works" + path + (mail() ? (path.includes("?") ? "&" : "?") + "mailto=" + encodeURIComponent(mail()) : ""), search ? (mail() ? 400 : 1100) : (mail() ? 120 : 250));
+    const crCache = new Map(); // single records are reused (preprint check + main check)
+    const cr = (path, search) => { if (search) return crGet(path, true);
+      if (!crCache.has(path)) { const p = crGet(path); crCache.set(path, p); p.catch(() => crCache.delete(path)); if (crCache.size > 2000) crCache.delete(crCache.keys().next().value) }
+      return crCache.get(path) };
+    const crGet = (path, search) => get("Crossref", "https://api.crossref.org/works" + path + (mail() ? (path.includes("?") ? "&" : "?") + "mailto=" + encodeURIComponent(mail()) : ""), search ? (mail() ? 400 : 1100) : (mail() ? 120 : 250));
 
     /* ---------- matching ---------- */
     const plain = s => String(s ?? "").replace(/<[^>]+>/g, " ").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
@@ -664,6 +669,36 @@
     }
     const strings = (o, out = []) => { if (typeof o === "string") { if (!/^https?:|^[\w]+::/.test(o)) out.push(o) } else if (typeof o === "number") out.push(String(o)); else if (o && typeof o === "object") Object.values(o).forEach(v => strings(v, out)); return out };
 
+    /* ---------- preprints: find the published version ---------- */
+    const PREPRINT_PREFIX = /^10\.(48550|1101|21203|20944|31219|31234|31235|31222|2139|22541|36227|26434|32942|31730|35542)\//; // arXiv, bioRxiv/medRxiv, Research Square, Preprints.org, OSF preprints, SSRN, Authorea, TechRxiv, ChemRxiv, …
+    const pubDoi = (x, from) => { const d = getDoi(x); return d && d !== from && !PREPRINT_PREFIX.test(d) ? d : "" };
+    async function publishedVersion(doi, key) {
+      const enc = encodeURIComponent(doi);
+      let isPreprint = PREPRINT_PREFIX.test(doi), found = "";
+      const c = await cr("/" + enc).catch(() => undefined);
+      const m = c?.message;
+      if (m) {
+        if (m.type === "posted-content" || m.subtype === "preprint") isPreprint = true;
+        for (const rel of [...(m.relation?.["is-preprint-of"] || []), ...(m.relation?.["is-version-of"] || [])]) if (!found) found = pubDoi(rel.id, doi);
+      } else if (c === null) {
+        const z = (await get("DataCite", "https://api.datacite.org/dois/" + enc, 150).catch(() => null))?.data?.attributes;
+        if (z) {
+          if (z.types?.resourceTypeGeneral === "Preprint" || /preprint/i.test(z.types?.resourceType || "")) isPreprint = true;
+          for (const rel of z.relatedIdentifiers || []) if (!found && rel.relatedIdentifierType === "DOI" && /IsPreprintOf|IsPreviousVersionOf|IsVersionOf|IsIdenticalTo/.test(rel.relationType)) found = pubDoi(rel.relatedIdentifier, doi);
+        }
+      }
+      if (!isPreprint) return { isPreprint: false };
+      if (!found) { // OpenAlex often merges a preprint into the published work
+        const o = await get("OpenAlex", "https://api.openalex.org/works/doi:" + enc + "?select=doi,type,locations" + (key ? "&api_key=" + encodeURIComponent(key) : ""), 120).catch(() => null);
+        if (o) { found = pubDoi(o.doi, doi);
+          if (!found) for (const l of o.locations || []) if (!found && l.source?.type === "journal" && l.version === "publishedVersion") found = pubDoi(l.landing_page_url, doi) }
+      }
+      if (found) { // keep it only if it really is a published, non-preprint record
+        const v = await cr("/" + encodeURIComponent(found)).catch(() => undefined);
+        if (v?.message?.type === "posted-content") found = "";
+      }
+      return { isPreprint: true, doi: found };
+    }
     const artUrl = r => r.doi ? "https://doi.org/" + encodeURI(r.doi).replace(/[?#]/g, encodeURIComponent) : safeUrl(r.pid);
     let oaireOff = 0;
 
@@ -753,8 +788,15 @@
         }
       }
       if (!R.doi) { R.notes.push(errs.length ? "Could not reach " + errs.join(", ") : "⚠ DOI not found"); return R }
-      const d = encodeURIComponent(R.doi), segs = [];
       const key = $("key").value.trim();
+      // If the PID is a preprint, check the published version instead
+      const pub = await att("Crossref", () => publishedVersion(R.doi, key));
+      if (pub?.isPreprint) {
+        R.preprintDoi = R.doi;
+        if (pub.doi) { R.doi = pub.doi; R.notes.push("PID is a preprint (" + R.preprintDoi + "). The published version " + R.doi + " was checked instead.") }
+        else R.notes.push("⚠ PID is a preprint and no published version was found. Results refer to the preprint.")
+      }
+      const d = encodeURIComponent(R.doi), segs = [];
       const [c, oa, e, up] = await Promise.all([
         att("Crossref", () => cr("/" + d)),
         att("OpenAlex", () => get("OpenAlex", "https://api.openalex.org/works/doi:" + d + "?select=title,open_access,best_oa_location,locations,awards,funders" + (key ? "&api_key=" + encodeURIComponent(key) : ""), 120)),
@@ -829,7 +871,7 @@
       repoCheck(R, up, oa, e);
       await grantCheck(R, segs, cfg);
       R.title = foundTitle ? plain(foundTitle) : R.title;
-      if (tit && foundTitle && cfg.tit !== cfg.pid && simil(tit, foundTitle) < .5) R.notes.push("⚠ The title in the list does not match the DOI");
+      if (tit && foundTitle && cfg.tit !== cfg.pid && !(R.preprintDoi && R.preprintDoi !== R.doi) && simil(tit, foundTitle) < .5) R.notes.push("⚠ The title in the list does not match the DOI");
       const any = Object.values(R.found).some(Boolean);
       if (any) R.status = "sim";
       else if (errs.length) { R.notes.push("Could not reach " + [...new Set(errs)].join(", ")) }
@@ -901,7 +943,7 @@
         const cat = k => { const v = catVal(r, k); return v === "—" ? "—" : v === "sim" ? `<span class="tag sim">Found</span><br><span class="mut">${esc(r.found[k].term)}</span>` : v === "nao" ? "Not found" : "?" };
         const ev = CATS.map(([k]) => r.found[k]).filter(Boolean).map(x => `<div><b>${esc(x.src)}:</b> ${esc(x.pre)}<mark>${esc(x.hit)}</mark>${esc(x.post)}</div>`).join("");
         const url = safeUrl(r.oaUrl);
-        return `<tr><td>${tag(r.status, "Found", "Not found")}</td><td class="art">${esc(r.title || "(no title)")}${r.doi ? `<br><span class="mut">${esc(r.doi)}</span>` : ""}${artUrl(r) ? `<br><a target="_blank" rel="noopener" href="${esc(artUrl(r))}">Go to article</a>` : ""}</td>${CATS.map(([k]) => `<td>${cat(k)}</td>`).join("")}<td>${tag(r.oa, "Yes", "No")}${r.oaSrc ? `<br><span class="mut">${esc(r.oaSrc)}</span>` : ""}${r.oa === "sim" ? `<br><span class="mut">${esc([r.oaType, r.lic].filter(Boolean).join(", "))}</span>${url ? `<br><a target="_blank" rel="noopener" href="${esc(url)}">Free version</a>` : ""}` : ""}</td><td>${repoCell(r)}</td><td>${grantCell(r)}</td><td class="ev">${ev}${r.notes.map(n => `<div class="${n[0] === "⚠" || /^Could not/.test(n) ? "warn" : "mut"}">${esc(n)}</div>`).join("")}</td></tr>`
+        return `<tr><td>${tag(r.status, "Found", "Not found")}</td><td class="art">${esc(r.title || "(no title)")}${r.doi ? `<br><span class="mut">${esc(r.doi)}</span>` : ""}${r.preprintDoi && r.preprintDoi !== r.doi ? `<br><span class="mut">Preprint: ${esc(r.preprintDoi)}</span>` : ""}${artUrl(r) ? `<br><a target="_blank" rel="noopener" href="${esc(artUrl(r))}">Go to article</a>` : ""}</td>${CATS.map(([k]) => `<td>${cat(k)}</td>`).join("")}<td>${tag(r.oa, "Yes", "No")}${r.oaSrc ? `<br><span class="mut">${esc(r.oaSrc)}</span>` : ""}${r.oa === "sim" ? `<br><span class="mut">${esc([r.oaType, r.lic].filter(Boolean).join(", "))}</span>${url ? `<br><a target="_blank" rel="noopener" href="${esc(url)}">Free version</a>` : ""}` : ""}</td><td>${repoCell(r)}</td><td>${grantCell(r)}</td><td class="ev">${ev}${r.notes.map(n => `<div class="${n[0] === "⚠" || /^Could not/.test(n) ? "warn" : "mut"}">${esc(n)}</div>`).join("")}</td></tr>`
       }).join("") || `<tr><td colspan="9" class="mut">No articles here.</td></tr>`
     }
     $("filters").onclick = e => { const f = e.target.closest("[data-f]")?.dataset.f; if (f) { filter = f; render() } };
